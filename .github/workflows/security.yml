@@ -1,0 +1,84 @@
+name: Security baseline
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main, 'feature/**']
+permissions:
+  contents: read
+jobs:
+  mysql-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_HOST: localhost
+          MYSQL_ROOT_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }} # pragma: allowlist secret -- disposable localhost-only fixture, not a stored credential
+        ports:
+          - '127.0.0.1:13306:3306'
+        options: >-
+          --health-cmd="mysqladmin ping --protocol=tcp -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=24
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --require-hashes -r backend/requirements-test.lock
+      - name: Verify MySQL migrations, permissions and recovery
+        env:
+          PYTHONPATH: backend
+          MYSQL_SERVICE_ID: ${{ job.services.mysql.id }}
+        run: python scripts/mysql_acceptance.py
+  backend-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.14'
+      - run: python -m pip install --require-hashes -r backend/requirements-test.lock
+      - run: python -m unittest discover -s backend/tests -v
+        env:
+          PYTHONPATH: backend
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.24.0'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:security
+      - run: npm run build
+      - run: npm audit --audit-level=moderate
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.14'
+      - run: python -m pip install --require-hashes -r backend/requirements.lock
+      - run: python -m pip install pip-audit==2.10.1
+      - run: python -m pip_audit --progress-spinner off
+  current-tree-secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.14'
+      - run: python -m pip install detect-secrets==1.5.0
+      - run: python scripts/check_secrets.py

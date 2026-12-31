@@ -25,7 +25,7 @@ def list_tasks(
 
 @router.post("")
 def create_task(payload: ApiTaskCreate, db: Session = Depends(get_db)):
-    data = payload.dict()
+    data = payload.model_dump()
     if data.get("target_ids") is not None and not isinstance(data["target_ids"], list):
         data["target_ids"] = [data["target_ids"]]
     task = ApiTask(task_no=crud.next_task_no(db), **data)
@@ -50,7 +50,7 @@ def update_task(task_id: int, payload: ApiTaskUpdate, db: Session = Depends(get_
     task = db.query(ApiTask).filter(ApiTask.id == task_id).first()
     if not task:
         return fail("任务不存在", 404)
-    data = payload.dict(exclude_unset=True)
+    data = payload.model_dump(exclude_unset=True)
     if "target_ids" in data and data["target_ids"] is not None and not isinstance(data["target_ids"], list):
         data["target_ids"] = [data["target_ids"]]
     for k, v in data.items():

@@ -1,15 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import MainLayout from '../views/layout/MainLayout.vue'
+import { canVisit } from '../security/access'
 
 const routes = [
   { path: '/login', name: 'Login', component: () => import('../views/auth/LoginView.vue'), meta: { title: '登录', public: true } },
-  { path: '/register', name: 'Register', component: () => import('../views/auth/RegisterView.vue'), meta: { title: '注册', public: true } },
+  { path: '/register', redirect: '/login' },
   {
     path: '/',
     component: MainLayout,
-    redirect: '/dashboard',
+    redirect: '/access',
     children: [
+      { path: 'access', name: 'Access', component: () => import('../views/auth/AccessView.vue'), meta: { title: '我的访问权限' } },
       { path: 'dashboard', name: 'Dashboard', component: () => import('../views/dashboard/DashboardView.vue'), meta: { title: '数据看板', icon: 'Odometer' } },
       { path: 'workbench', name: 'Workbench', component: () => import('../views/workbench/WorkbenchView.vue'), meta: { title: 'WMS工作台', icon: 'Monitor' } },
       { path: 'srm-workbench', name: 'SrmWorkbench', component: () => import('../views/srm/SrmWorkbenchView.vue'), meta: { title: 'SRM工作台', icon: 'Connection' } },
@@ -51,13 +53,13 @@ const router = createRouter({
 })
 
 // 路由守卫：未登录跳登录页，超时自动退出
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
   // 公开页面（登录/注册）直接放行
   if (to.meta.public) {
     // 已登录时访问登录页，直接跳首页
     if (auth.isLoggedIn && !auth.checkTimeout() && to.path === '/login') {
-      return next('/dashboard')
+      return next('/access')
     }
     return next()
   }
@@ -69,6 +71,13 @@ router.beforeEach((to, from, next) => {
     return next('/login')
   }
   auth.updateActive()
+  try {
+    await auth.refreshUser()
+  } catch {
+    auth.logout()
+    return next('/login')
+  }
+  if (!canVisit(auth.user, to.path)) return next('/access')
   next()
 })
 

@@ -1,0 +1,5 @@
+# Opt-in loopback exposure for a separately configured development database only.
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:3307:3306"

@@ -17,6 +17,11 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
+    async refreshUser() {
+      const res = await authApi.me()
+      this.user = res.data
+      localStorage.setItem(USER_KEY, JSON.stringify(this.user))
+    },
     async login(username, password) {
       const res = await authApi.login(username, password)
       this.token = res.data.token
@@ -24,6 +29,7 @@ export const useAuthStore = defineStore('auth', {
       localStorage.setItem(TOKEN_KEY, this.token)
       localStorage.setItem(USER_KEY, JSON.stringify(this.user))
       this.updateActive()
+      await this.refreshUser()
     },
 
     async register(username, password, displayName) {

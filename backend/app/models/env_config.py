@@ -2,6 +2,7 @@
 from sqlalchemy import Column, String, Integer, Text, DateTime, func
 from ..database import Base
 from .test_case import PK
+from ..core.password_storage import StoredPassword
 
 
 class EnvConfig(Base):
@@ -19,7 +20,7 @@ class EnvConfig(Base):
     db_port = Column(Integer, nullable=False, default=3306)
     db_name = Column(String(64), nullable=False)
     db_user = Column(String(64), nullable=False)
-    db_password = Column(String(128), nullable=False)
+    db_password = Column(StoredPassword(), nullable=False)
     status = Column(String(16), nullable=False, default="启用", index=True)  # 启用 / 禁用
     remark = Column(Text)
     created_at = Column(DateTime, server_default=func.now())

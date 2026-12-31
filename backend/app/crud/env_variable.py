@@ -1,14 +1,30 @@
 """环境变量 CRUD"""
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
+import re
 from ..models.env_variable import EnvVariable
 from ..schemas.env_variable import EnvVariableCreate, EnvVariableUpdate
 from ..core.crypto import encrypt, decrypt
 
 
+def is_sensitive_key(key):
+    return bool(re.search(r"password|passwd|secret|token|authorization|cookie|api[_-]?key", key, re.I))
+
+
+def _secret(item):
+    return bool(item.is_encrypted or item.var_type == "secret" or is_sensitive_key(item.var_key))
+
+
+def _value(value):
+    if value is None or value == "******":
+        raise HTTPException(422, "invalid sensitive value")
+    return value
+
+
 def _to_out(item: EnvVariable) -> dict:
     """转换为输出 dict：secret 类型值脱敏"""
     value = item.var_value
-    if item.is_encrypted:
+    if _secret(item):
         value = "******"
     return {
         "id": item.id,
@@ -37,13 +53,13 @@ def get_variables(db: Session, env_config_id=None, category=None, page=1, size=2
 
 
 def create_variable(db: Session, payload: EnvVariableCreate):
-    is_encrypted = 1 if payload.var_type == "secret" else 0
-    value = encrypt(payload.var_value) if is_encrypted else payload.var_value
+    is_encrypted = 1 if payload.var_type == "secret" or is_sensitive_key(payload.var_key) else 0
+    value = encrypt(_value(payload.var_value)) if is_encrypted else payload.var_value
     item = EnvVariable(
         env_config_id=payload.env_config_id,
         var_key=payload.var_key,
         var_value=value,
-        var_type=payload.var_type,
+        var_type="secret" if is_encrypted else payload.var_type,
         category=payload.category,
         description=payload.description,
         is_encrypted=is_encrypted,
@@ -58,7 +74,16 @@ def update_variable(db: Session, var_id: int, payload: EnvVariableUpdate):
     item = db.query(EnvVariable).filter(EnvVariable.id == var_id).first()
     if not item:
         return None
-    data = payload.dict(exclude_unset=True)
+    data = payload.model_dump(exclude_unset=True)
+
+    # A client cannot turn an existing sensitive variable back into plaintext.
+    sensitive = _secret(item) or is_sensitive_key(data.get("var_key") or item.var_key)
+    if sensitive and "var_type" in data and data["var_type"] != "secret":
+        raise HTTPException(409, "sensitive classification cannot be downgraded")
+    if sensitive:
+        data["var_type"] = "secret"
+    if "var_value" in data and data["var_value"] is None:
+        raise HTTPException(422, "invalid value")
 
     # 处理 var_type 变化
     if "var_type" in data:
@@ -122,14 +147,17 @@ def get_decrypted_value(db: Session, env_config_id: int, var_key: str) -> str:
 
 def upsert_variable(db: Session, env_config_id: int, var_key: str, var_value: str,
                     var_type="string", category="api", description=None):
-    """根据 env_config_id + var_key 创建或更新变量（明文存储）"""
+    """Internal writes obey the same sensitive classification as API writes."""
     item = db.query(EnvVariable).filter(
         EnvVariable.env_config_id == env_config_id,
         EnvVariable.var_key == var_key,
     ).first()
+    sensitive = var_type == "secret" or is_sensitive_key(var_key) or (item is not None and _secret(item))
+    stored = encrypt(_value(var_value)) if sensitive else var_value
     if item:
-        item.var_value = var_value
-        item.is_encrypted = 0
+        item.var_value = stored
+        item.is_encrypted = int(sensitive)
+        item.var_type = "secret" if sensitive else var_type
         if description:
             item.description = description
         db.commit()
@@ -138,10 +166,10 @@ def upsert_variable(db: Session, env_config_id: int, var_key: str, var_value: st
     item = EnvVariable(
         env_config_id=env_config_id,
         var_key=var_key,
-        var_value=var_value,
-        var_type=var_type,
+        var_value=stored,
+        var_type="secret" if sensitive else var_type,
         category=category,
-        is_encrypted=0,
+        is_encrypted=int(sensitive),
         description=description or var_key,
     )
     db.add(item)

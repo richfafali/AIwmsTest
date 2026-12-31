@@ -63,7 +63,7 @@ def update_scenario(db: Session, sid: int, payload: ScenarioUpdate):
     sc = get_scenario(db, sid)
     if not sc:
         return None
-    data = payload.dict(exclude_unset=True, exclude={"steps"})
+    data = payload.model_dump(exclude_unset=True, exclude={"steps"})
     for k, v in data.items():
         setattr(sc, k, v)
     if payload.steps is not None:

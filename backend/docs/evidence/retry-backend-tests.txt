@@ -1,0 +1,34 @@
+/tmp/aiwms-retry-locked/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_invalid_configuration_exits_before_database_or_scheduler_import (test_application_policy.ApplicationPolicyTests.test_invalid_configuration_exits_before_database_or_scheduler_import) ... ok
+test_production_no_initialization_no_scheduler_docs_or_untrusted_cors (test_application_policy.ApplicationPolicyTests.test_production_no_initialization_no_scheduler_docs_or_untrusted_cors) ... ok
+test_settings_load_secret_mounts_and_reject_missing_mount (test_application_policy.ApplicationPolicyTests.test_settings_load_secret_mounts_and_reject_missing_mount) ... ok
+test_http_validation_legacy_and_not_found (test_errors.ErrorContractTests.test_http_validation_legacy_and_not_found) ... ok
+test_trace_generated_per_request_and_success_preserved (test_errors.ErrorContractTests.test_trace_generated_per_request_and_success_preserved) ... ok
+test_unhandled_exception_response_and_log (test_errors.ErrorContractTests.test_unhandled_exception_response_and_log) ... ok
+test_formula_prefixes_are_literal_and_numbers_preserved (test_excel_safety.ExcelSafetyTests.test_formula_prefixes_are_literal_and_numbers_preserved) ... ok
+test_invalid_oversized_and_wrong_archive_rejected (test_excel_safety.ExcelSafetyTests.test_invalid_oversized_and_wrong_archive_rejected) ... ok
+test_login_cases_manual_execution_reports_and_excel_without_network (test_functional_regression.FunctionalRegressionTests.test_login_cases_manual_execution_reports_and_excel_without_network) ... ok
+test_data_and_legacy_key_mounts_have_same_conflict_rules (test_secret_source.SecretSourceTests.test_data_and_legacy_key_mounts_have_same_conflict_rules) ... ok
+test_direct_values_preserved (test_secret_source.SecretSourceTests.test_direct_values_preserved) ... ok
+test_invalid_files_are_safe (test_secret_source.SecretSourceTests.test_invalid_files_are_safe) ... ok
+test_read_and_conflicting_sources (test_secret_source.SecretSourceTests.test_read_and_conflicting_sources) ... ok
+test_batch_interrupt_resume_rotation_and_rollback_exact_bytes (test_secret_storage.SecretMigrationTests.test_batch_interrupt_resume_rotation_and_rollback_exact_bytes) ... ok
+test_dry_run_no_mutation_and_plaintext_requires_explicit_review (test_secret_storage.SecretMigrationTests.test_dry_run_no_mutation_and_plaintext_requires_explicit_review) ... ok
+test_failure_rolls_back_whole_batch_and_retry (test_secret_storage.SecretMigrationTests.test_failure_rolls_back_whole_batch_and_retry) ... ok
+test_rollback_refuses_to_overwrite_post_migration_edit (test_secret_storage.SecretMigrationTests.test_rollback_refuses_to_overwrite_post_migration_edit) ... ok
+test_authenticated_roundtrip_empty_unicode_randomization_and_rotation (test_secret_storage.SecretStorageTests.test_authenticated_roundtrip_empty_unicode_randomization_and_rotation) ... ok
+test_legacy_explicit_key_and_plaintext_require_opt_in (test_secret_storage.SecretStorageTests.test_legacy_explicit_key_and_plaintext_require_opt_in) ... ok
+test_tampered_missing_wrong_keys_and_version_never_fall_back (test_secret_storage.SecretStorageTests.test_tampered_missing_wrong_keys_and_version_never_fall_back) ... ok
+test_crud_in_isolated_process (test_secret_storage.SensitiveWriteTests.test_crud_in_isolated_process) ... ok
+test_offline_cli_defaults_to_dry_run_and_roundtrips (test_secret_storage.SensitiveWriteTests.test_offline_cli_defaults_to_dry_run_and_roundtrips) ... ok
+test_cors_rejects_malformed_and_credential_origins (test_startup_policy.StartupPolicyTests.test_cors_rejects_malformed_and_credential_origins) ... ok
+test_development_and_test_explicit_configuration (test_startup_policy.StartupPolicyTests.test_development_and_test_explicit_configuration) ... ok
+test_missing_and_invalid_settings_do_not_echo_values (test_startup_policy.StartupPolicyTests.test_missing_and_invalid_settings_do_not_echo_values) ... ok
+test_production_requires_https_non_root_and_no_initialization (test_startup_policy.StartupPolicyTests.test_production_requires_https_non_root_and_no_initialization) ... ok
+test_test_scheduler_rejected (test_startup_policy.StartupPolicyTests.test_test_scheduler_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 5.045s
+
+OK

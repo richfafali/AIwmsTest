@@ -41,6 +41,7 @@
       </el-menu>
       <!-- 隐藏入口：常驻侧边栏最底部，低调样式 -->
       <div
+        v-if="canVisit(authStore.user, '/stock-insight')"
         class="stealth-entry"
         :class="{ active: route.path === '/stock-insight' }"
         :title="collapsed ? '资讯及政策' : ''"
@@ -50,6 +51,7 @@
         <span v-show="!collapsed" class="stealth-text">资讯及政策</span>
       </div>
       <div
+        v-if="canVisit(authStore.user, '/stock-strategy')"
         class="stealth-entry"
         :class="{ active: route.path === '/stock-strategy' }"
         :title="collapsed ? '投资策略' : ''"
@@ -127,6 +129,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Reading, TrendCharts } from '@element-plus/icons-vue'
 import { useAuthStore } from '../../stores/auth'
+import { canVisit } from '../../security/access'
 import { useEnvStore } from '../../stores/env'
 
 const route = useRoute()
@@ -150,7 +153,8 @@ const activeMenu = computed(() => {
 })
 const currentTitle = computed(() => route.meta.title || '')
 
-const menuItems = [
+const allMenuItems = [
+  { path: '/access', title: '我的访问权限', icon: 'User' },
   { path: '/dashboard', title: '数据看板', icon: 'Odometer' },
   { path: '/workbench', title: 'WMS工作台', icon: 'Monitor' },
   { path: '/srm-workbench', title: 'SRM工作台', icon: 'Connection' },
@@ -178,12 +182,18 @@ const menuItems = [
   ]},
 ]
 
+const menuItems = computed(() => allMenuItems.map(item => item.children
+  ? { ...item, children: item.children.filter(child => canVisit(authStore.user, child.path)) }
+  : item).filter(item => item.children ? item.children.length : canVisit(authStore.user, item.path)))
+
 const displayName = computed(() => authStore.user?.display_name || authStore.user?.username || '用户')
 const userInitial = computed(() => (displayName.value || 'U').charAt(0).toUpperCase())
 const roleText = computed(() => {
   const role = authStore.user?.role
   if (role === 'admin') return '管理员'
+  if (role === 'test_lead') return '测试负责人'
   if (role === 'tester') return '测试工程师'
+  if (role === 'viewer') return '报告只读人员'
   return role || '未知'
 })
 

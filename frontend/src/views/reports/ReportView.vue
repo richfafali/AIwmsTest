@@ -3,8 +3,8 @@
     <div class="page-header">
       <h2>测试报告</h2>
       <div>
-        <el-button @click="$router.push('/plans')">返回计划</el-button>
-        <el-button type="primary" :icon="Download" @click="handleExport">导出报告</el-button>
+        <el-button v-if="canVisit(auth.user, '/plans')" @click="$router.push('/plans')">返回计划</el-button>
+        <el-button v-if="canRequest(auth.user, 'GET', `/api/reports/plan/${planId}/export`)" type="primary" :icon="Download" @click="handleExport">导出报告</el-button>
       </div>
     </div>
 
@@ -103,6 +103,9 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { Download } from '@element-plus/icons-vue'
+import { useAuthStore } from '../../stores/auth'
+import { canVisit, canRequest } from '../../security/access'
+const auth = useAuthStore()
 import { ElMessage } from 'element-plus'
 import { reportApi } from '../../api/report'
 

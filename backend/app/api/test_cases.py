@@ -6,6 +6,8 @@ from ..schemas.test_case import TestCaseCreate, TestCaseUpdate
 from ..schemas.common import ok, fail
 from ..crud import test_case as crud_case
 from ..services import import_export_service
+from ..services.excel_safety import MAX_FILE_BYTES
+from fastapi import HTTPException
 
 router = APIRouter()
 
@@ -28,6 +30,22 @@ def list_cases(
 def create_case(payload: TestCaseCreate, db: Session = Depends(get_db)):
     case = crud_case.create_case(db, payload)
     return ok({"id": case.id, "case_no": case.case_no}, "创建成功")
+
+
+@router.get("/export")
+def export_cases(
+    format: str = "xlsx",
+    wms_module: str = None,
+    priority: str = None,
+    status: str = None,
+    keyword: str = None,
+    db: Session = Depends(get_db),
+):
+    content, filename, media_type = import_export_service.export_cases(
+        db, format, wms_module, priority, status, keyword
+    )
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    return Response(content=content, media_type=media_type, headers=headers)
 
 
 @router.get("/{case_id}")
@@ -53,24 +71,11 @@ def delete_case(case_id: int, db: Session = Depends(get_db)):
     return fail("用例不存在", 404)
 
 
-@router.get("/export")
-def export_cases(
-    format: str = "xlsx",
-    wms_module: str = None,
-    priority: str = None,
-    status: str = None,
-    keyword: str = None,
-    db: Session = Depends(get_db),
-):
-    content, filename, media_type = import_export_service.export_cases(
-        db, format, wms_module, priority, status, keyword
-    )
-    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
-    return Response(content=content, media_type=media_type, headers=headers)
-
-
 @router.post("/import")
 async def import_cases(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    file_bytes = await file.read()
+    if not file.filename or not file.filename.lower().endswith(".xlsx"):
+        raise HTTPException(422)
+    file_bytes = await file.read(MAX_FILE_BYTES + 1)
+    await file.close()
     result = import_export_service.import_cases_from_xlsx(db, file_bytes)
     return ok(result, f"导入完成: 成功{result['success']}条, 失败{result['failed']}条")

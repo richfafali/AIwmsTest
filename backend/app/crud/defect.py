@@ -20,7 +20,7 @@ def update_defect(db: Session, defect_id: int, payload: DefectUpdate):
     d = db.query(Defect).filter(Defect.id == defect_id).first()
     if not d:
         return None
-    data = payload.dict(exclude_unset=True)
+    data = payload.model_dump(exclude_unset=True)
     for k, v in data.items():
         setattr(d, k, v)
     db.commit()

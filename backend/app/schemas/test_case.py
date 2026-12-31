@@ -1,7 +1,7 @@
 """测试用例 Schema"""
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class StepBase(BaseModel):
@@ -14,8 +14,7 @@ class StepBase(BaseModel):
 class StepOut(StepBase):
     id: int
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TestCaseBase(BaseModel):
@@ -48,5 +47,4 @@ class TestCaseOut(TestCaseBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

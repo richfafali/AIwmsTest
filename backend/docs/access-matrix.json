@@ -1,0 +1,1866 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/auth/register",
+    "handler": "register_api_auth_register_post",
+    "public": false,
+    "closed": true,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "closed",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "handler": "login_api_auth_login_post",
+    "public": true,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "public",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/me",
+    "handler": "me_api_auth_me_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": true,
+    "eligible_roles": [],
+    "resource_policy": "current_subject",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-cases",
+    "handler": "list_cases_api_test_cases_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-cases",
+    "handler": "create_case_api_test_cases_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-cases/export",
+    "handler": "export_cases_api_test_cases_export_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-cases/{case_id}",
+    "handler": "get_case_api_test_cases__case_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/test-cases/{case_id}",
+    "handler": "update_case_api_test_cases__case_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/test-cases/{case_id}",
+    "handler": "delete_case_api_test_cases__case_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-cases/import",
+    "handler": "import_cases_api_test_cases_import_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/scenarios",
+    "handler": "list_scenarios_api_scenarios_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/scenarios",
+    "handler": "create_scenario_api_scenarios_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/scenarios/{scenario_id}",
+    "handler": "get_scenario_api_scenarios__scenario_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/scenarios/{scenario_id}",
+    "handler": "update_scenario_api_scenarios__scenario_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/scenarios/{scenario_id}",
+    "handler": "delete_scenario_api_scenarios__scenario_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/scenarios/{scenario_id}/preview-cases",
+    "handler": "preview_cases_api_scenarios__scenario_id__preview_cases_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-plans",
+    "handler": "list_plans_api_test_plans_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-plans",
+    "handler": "create_plan_api_test_plans_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-plans/{plan_id}",
+    "handler": "get_plan_api_test_plans__plan_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/test-plans/{plan_id}",
+    "handler": "update_plan_api_test_plans__plan_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/test-plans/{plan_id}",
+    "handler": "delete_plan_api_test_plans__plan_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-plans/{plan_id}/cases",
+    "handler": "add_cases_api_test_plans__plan_id__cases_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/test-plans/{plan_id}/cases/{case_id}",
+    "handler": "remove_case_api_test_plans__plan_id__cases__case_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-plans/{plan_id}/start",
+    "handler": "start_plan_api_test_plans__plan_id__start_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/executions",
+    "handler": "list_executions_api_executions_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/executions/{exe_id}",
+    "handler": "get_execution_api_executions__exe_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/executions/{exe_id}",
+    "handler": "update_execution_api_executions__exe_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/executions/batch-update",
+    "handler": "batch_update_api_executions_batch_update_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/executions/{exe_id}/defects",
+    "handler": "add_defect_api_executions__exe_id__defects_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/defects",
+    "handler": "list_defects_api_defects_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/defects/{defect_id}",
+    "handler": "update_defect_api_defects__defect_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/plan/{plan_id}",
+    "handler": "get_plan_report_api_reports_plan__plan_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester",
+      "viewer"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/plan/{plan_id}/export",
+    "handler": "export_plan_report_api_reports_plan__plan_id__export_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester",
+      "viewer"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/overview",
+    "handler": "overview_api_dashboard_overview_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/execution-progress",
+    "handler": "execution_progress_api_dashboard_execution_progress_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/pass-rate-trend",
+    "handler": "pass_rate_trend_api_dashboard_pass_rate_trend_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/module-coverage",
+    "handler": "module_coverage_api_dashboard_module_coverage_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/defect-trend",
+    "handler": "defect_trend_api_dashboard_defect_trend_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/priority-distribution",
+    "handler": "priority_distribution_api_dashboard_priority_distribution_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin",
+      "test_lead",
+      "tester"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs",
+    "handler": "list_env_configs_api_env_configs_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs",
+    "handler": "create_env_config_api_env_configs_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/{env_id}",
+    "handler": "update_env_config_api_env_configs__env_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/env-configs/{env_id}",
+    "handler": "delete_env_config_api_env_configs__env_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/test-connection",
+    "handler": "test_connection_api_env_configs_test_connection_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs/{env_config_id}/variables",
+    "handler": "list_variables_api_env_configs__env_config_id__variables_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/{env_config_id}/variables",
+    "handler": "create_variable_api_env_configs__env_config_id__variables_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/variables/{var_id}",
+    "handler": "update_variable_api_env_configs_variables__var_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/env-configs/variables/{var_id}",
+    "handler": "delete_variable_api_env_configs_variables__var_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs/{env_config_id}/db-configs",
+    "handler": "list_db_configs_api_env_configs__env_config_id__db_configs_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/{env_config_id}/db-configs",
+    "handler": "create_db_config_api_env_configs__env_config_id__db_configs_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/db-configs/{db_id}",
+    "handler": "update_db_config_api_env_configs_db_configs__db_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/env-configs/db-configs/{db_id}",
+    "handler": "delete_db_config_api_env_configs_db_configs__db_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [
+      "admin"
+    ],
+    "resource_policy": "exact_method_path_grant",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/db-configs/test-connection",
+    "handler": "test_db_config_connection_api_env_configs_db_configs_test_connection_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/login",
+    "handler": "wms_login_api_wms_login_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/wms/get-variable",
+    "handler": "wms_get_variable_api_wms_get_variable_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/get-token",
+    "handler": "wms_get_token_api_wms_get_token_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/wms/bill-types",
+    "handler": "wms_bill_types_api_wms_bill_types_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/create-asn",
+    "handler": "wms_create_asn_api_wms_create_asn_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/create-pickticket",
+    "handler": "wms_create_pickticket_api_wms_create_pickticket_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/import-inventory",
+    "handler": "wms_import_inventory_api_wms_import_inventory_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/asn-pagelist",
+    "handler": "wms_asn_pagelist_api_wms_asn_pagelist_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/receiving-all",
+    "handler": "wms_receiving_all_api_wms_receiving_all_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/inbound-qc",
+    "handler": "wms_inbound_qc_api_wms_inbound_qc_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/inbound-package",
+    "handler": "wms_inbound_package_api_wms_inbound_package_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/inbound-putaway",
+    "handler": "wms_inbound_putaway_api_wms_inbound_putaway_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/one-click-inbound",
+    "handler": "wms_one_click_inbound_api_wms_one_click_inbound_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/one-click-outbound",
+    "handler": "wms_one_click_outbound_api_wms_one_click_outbound_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/query-asn-batch",
+    "handler": "wms_query_asn_batch_api_wms_query_asn_batch_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/query-pickticket-batch",
+    "handler": "wms_query_pickticket_batch_api_wms_query_pickticket_batch_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/query-pick-task",
+    "handler": "wms_query_pick_task_api_wms_query_pick_task_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/query-inventory-batch",
+    "handler": "wms_query_inventory_batch_api_wms_query_inventory_batch_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/auto-allocate",
+    "handler": "wms_auto_allocate_api_wms_auto_allocate_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/create-pick-task",
+    "handler": "wms_create_pick_task_api_wms_create_pick_task_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/print-pick-task",
+    "handler": "wms_print_pick_task_api_wms_print_pick_task_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/print-label",
+    "handler": "wms_print_label_api_wms_print_label_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/rf-pick",
+    "handler": "wms_rf_pick_api_wms_rf_pick_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/qc-check",
+    "handler": "wms_qc_check_api_wms_qc_check_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/allocate-carrier",
+    "handler": "allocate_carrier_api_wms_allocate_carrier_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/recheck-packaging",
+    "handler": "recheck_packaging_api_wms_recheck_packaging_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/wms/delivery-handover",
+    "handler": "delivery_handover_api_wms_delivery_handover_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/get-token",
+    "handler": "oms_get_token_api_oms_get_token_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/import-sap-inventory",
+    "handler": "oms_import_sap_inventory_api_oms_import_sap_inventory_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/query-sap-available",
+    "handler": "oms_query_sap_available_api_oms_query_sap_available_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/get-sales-token",
+    "handler": "oms_get_sales_token_api_oms_get_sales_token_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/audit-sales-order",
+    "handler": "oms_audit_sales_order_api_oms_audit_sales_order_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/audit-delivery-notice",
+    "handler": "oms_audit_delivery_notice_api_oms_audit_delivery_notice_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/oms/transfer-order",
+    "handler": "oms_transfer_order_api_oms_transfer_order_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/logs",
+    "handler": "list_logs_api_logs_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/logs",
+    "handler": "create_log_api_logs_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/logs",
+    "handler": "clear_logs_api_logs_delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/logs/bulk",
+    "handler": "create_logs_bulk_api_logs_bulk_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-debug/send",
+    "handler": "debug_send_api_api_debug_send_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-debug/send-upload",
+    "handler": "debug_send_upload_api_api_debug_send_upload_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-debug/var-names",
+    "handler": "list_var_names_api_api_debug_var_names_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-debug/preview",
+    "handler": "debug_preview_api_api_debug_preview_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-debug/history",
+    "handler": "list_history_api_api_debug_history_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-debug/history",
+    "handler": "clear_history_api_api_debug_history_delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-debug/history/{his_id}/save-as-case",
+    "handler": "save_as_case_api_api_debug_history__his_id__save_as_case_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-debug/collections",
+    "handler": "list_collections_api_api_debug_collections_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-debug/folders",
+    "handler": "create_folder_api_api_debug_folders_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/api-debug/folders/{folder_id}",
+    "handler": "update_folder_api_api_debug_folders__folder_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-debug/folders/{folder_id}",
+    "handler": "delete_folder_api_api_debug_folders__folder_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-debug/requests",
+    "handler": "create_request_api_api_debug_requests_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-debug/requests/{req_id}",
+    "handler": "get_request_api_api_debug_requests__req_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/api-debug/requests/{req_id}",
+    "handler": "update_request_api_api_debug_requests__req_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-debug/requests/{req_id}",
+    "handler": "delete_request_api_api_debug_requests__req_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-cases",
+    "handler": "list_cases_api_api_cases_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-cases",
+    "handler": "create_case_api_api_cases_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-cases/export",
+    "handler": "export_cases_api_api_cases_export_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-cases/import",
+    "handler": "import_cases_api_api_cases_import_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-cases/{case_id}",
+    "handler": "get_case_api_api_cases__case_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/api-cases/{case_id}",
+    "handler": "update_case_api_api_cases__case_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-cases/{case_id}",
+    "handler": "delete_case_api_api_cases__case_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-cases/{case_id}/copy",
+    "handler": "copy_case_api_api_cases__case_id__copy_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-cases/{case_id}/run",
+    "handler": "run_case_api_api_cases__case_id__run_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-cases/{case_id}/versions",
+    "handler": "list_versions_api_api_cases__case_id__versions_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-cases/{case_id}/datasets",
+    "handler": "list_datasets_api_api_cases__case_id__datasets_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-cases/{case_id}/datasets",
+    "handler": "create_dataset_api_api_cases__case_id__datasets_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-cases/{case_id}/datasets/{ds_id}",
+    "handler": "delete_dataset_api_api_cases__case_id__datasets__ds_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-flows",
+    "handler": "list_flows_api_api_flows_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-flows",
+    "handler": "create_flow_api_api_flows_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-flows/{flow_id}",
+    "handler": "get_flow_api_api_flows__flow_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/api-flows/{flow_id}",
+    "handler": "update_flow_api_api_flows__flow_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-flows/{flow_id}",
+    "handler": "delete_flow_api_api_flows__flow_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-flows/{flow_id}/steps",
+    "handler": "list_steps_api_api_flows__flow_id__steps_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-flows/{flow_id}/copy",
+    "handler": "copy_flow_api_api_flows__flow_id__copy_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-flows/{flow_id}/run",
+    "handler": "run_flow_api_api_flows__flow_id__run_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-runs",
+    "handler": "list_runs_api_api_runs_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-runs/export",
+    "handler": "export_run_api_api_runs_export_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-runs/{run_id}",
+    "handler": "get_run_api_api_runs__run_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-runs/{run_id}/steps",
+    "handler": "list_run_steps_api_api_runs__run_id__steps_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-runs/{run_id}/defect",
+    "handler": "create_defect_from_run_api_api_runs__run_id__defect_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-tasks",
+    "handler": "list_tasks_api_api_tasks_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-tasks",
+    "handler": "create_task_api_api_tasks_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/api-tasks/{task_id}",
+    "handler": "get_task_api_api_tasks__task_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/api-tasks/{task_id}",
+    "handler": "update_task_api_api_tasks__task_id__put",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/api-tasks/{task_id}",
+    "handler": "delete_task_api_api_tasks__task_id__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-tasks/{task_id}/run",
+    "handler": "run_task_api_api_tasks__task_id__run_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/api-tasks/{task_id}/toggle",
+    "handler": "toggle_task_api_api_tasks__task_id__toggle_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/indices",
+    "handler": "list_indices_api_stocks_indices_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/kline",
+    "handler": "get_kline_api_stocks_kline_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/news",
+    "handler": "stock_news_list_api_stocks_news_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/insight",
+    "handler": "stock_insight_list_api_stocks_insight_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/money-flow",
+    "handler": "money_flow_api_stocks_money_flow_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/stocks/market-scan/start",
+    "handler": "start_market_scan_api_stocks_market_scan_start_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/market-scan/status",
+    "handler": "market_scan_status_api_stocks_market_scan_status_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks",
+    "handler": "list_stocks_api_stocks_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/stocks",
+    "handler": "add_stock_api_stocks_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/stocks/search",
+    "handler": "search_stocks_api_stocks_search_get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/stocks/{sid}",
+    "handler": "delete_stock_api_stocks__sid__delete",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/load-test/start",
+    "handler": "start_api_load_test_start_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/load-test/{task_id}/stop",
+    "handler": "stop_api_load_test__task_id__stop_post",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/load-test/{task_id}",
+    "handler": "detail_api_load_test__task_id__get",
+    "public": false,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "quarantined",
+    "complete_scope_authorization": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/health",
+    "handler": "health_api_health_get",
+    "public": true,
+    "closed": false,
+    "current_subject_only": false,
+    "eligible_roles": [],
+    "resource_policy": "public",
+    "complete_scope_authorization": false
+  }
+]

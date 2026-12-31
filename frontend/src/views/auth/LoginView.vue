@@ -17,10 +17,7 @@
           </el-form-item>
           <el-button type="primary" size="large" style="width: 100%; margin-top: 8px;" :loading="loading" @click="handleLogin">登 录</el-button>
         </el-form>
-        <div class="auth-footer">
-          还没有账号？<el-link type="primary" @click="$router.push('/register')">立即注册</el-link>
-        </div>
-        <div class="auth-hint">默认账号: admin / admin123</div>
+        <div class="auth-footer">账号由管理员分配</div>
       </div>
     </div>
   </div>
@@ -52,7 +49,7 @@ const handleLogin = async () => {
   try {
     await authStore.login(form.username, form.password)
     ElMessage.success('登录成功')
-    router.push('/dashboard')
+    router.push('/access')
   } catch (e) {
     // handled by interceptor
   } finally {
@@ -126,7 +123,7 @@ const initParticles = () => {
 
 onMounted(() => {
   // 如果已登录，直接跳转
-  if (authStore.isLoggedIn) router.push('/dashboard')
+  if (authStore.isLoggedIn) router.push('/access')
   initParticles()
 })
 onBeforeUnmount(() => {

@@ -11,6 +11,7 @@ engine = create_engine(
     pool_pre_ping=True,
     pool_recycle=3600,
     echo=False,
+    hide_parameters=True,
     connect_args=connect_args,
 )
 

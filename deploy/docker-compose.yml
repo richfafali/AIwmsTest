@@ -1,22 +1,29 @@
-version: "3.8"
-
+# Database-only base; application deployment and migrations still require validation.
 services:
   mysql:
     image: mysql:8.0
-    container_name: wms-mysql
     restart: unless-stopped
-    ports:
-      - "3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: wms_test
-      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Set an isolated database name}
+      TZ: UTC
+    secrets:
+      - mysql_root_password
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql-data:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    networks:
+      - database
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "--silent"]
       interval: 5s
       timeout: 5s
       retries: 20
+secrets:
+  mysql_root_password:
+    file: ${MYSQL_ROOT_PASSWORD_FILE:?Set the path to a protected secret file outside the repository}
+volumes:
+  mysql-data:
+networks:
+  database:
+    internal: true

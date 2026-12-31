@@ -1,7 +1,7 @@
 """环境配置 Schema"""
 from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, field_serializer
 
 
 class EnvConfigBase(BaseModel):
@@ -47,5 +47,8 @@ class EnvConfigOut(EnvConfigBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
+
+    @field_serializer("db_password")
+    def mask_password(self, value):
+        return "******"

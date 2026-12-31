@@ -50,7 +50,7 @@ def update_plan(db: Session, plan_id: int, payload: TestPlanUpdate):
     plan = get_plan(db, plan_id)
     if not plan:
         return None
-    data = payload.dict(exclude_unset=True)
+    data = payload.model_dump(exclude_unset=True)
     for k, v in data.items():
         setattr(plan, k, v)
     db.commit()

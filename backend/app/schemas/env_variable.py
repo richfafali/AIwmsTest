@@ -1,7 +1,7 @@
 """环境变量 Schema"""
 from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class EnvVariableBase(BaseModel):
@@ -36,5 +36,4 @@ class EnvVariableOut(BaseModel):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

@@ -23,26 +23,17 @@ async def get_current_user(
     payload = verify_token(credentials.credentials)
     if not payload:
         raise HTTPException(status_code=401, detail="token 已过期或无效")
-    user = crud_user.get_user_by_id(db, payload["user_id"])
-    if not user:
+    user = crud_user.get_user_by_id(db, payload.get("user_id"))
+    if not user or not user.is_active or payload.get("auth_version") != user.auth_version:
         raise HTTPException(status_code=401, detail="用户不存在")
     return user
 
 
 @router.post("/register")
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
-    if len(payload.username) < 3:
-        return fail("用户名至少 3 个字符", 422)
-    if len(payload.password) < 6:
-        return fail("密码至少 6 个字符", 422)
-    if crud_user.get_user_by_username(db, payload.username):
-        return fail("用户名已存在", 409)
-    user = crud_user.create_user(db, payload.username, payload.password, payload.display_name)
-    token = create_token(user.id, user.username)
-    return ok({
-        "token": token,
-        "user": {"id": user.id, "username": user.username, "display_name": user.display_name, "role": user.role},
-    }, "注册成功")
+    # Public provisioning cannot decide role or resource scope. Await an
+    # approved administrator provisioning workflow; never grant by registration.
+    raise HTTPException(status_code=403)
 
 
 @router.post("/login")
@@ -50,7 +41,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
     user = crud_user.authenticate(db, payload.username, payload.password)
     if not user:
         return fail("用户名或密码错误", 401)
-    token = create_token(user.id, user.username)
+    token = create_token(user.id, user.username, user.auth_version)
     return ok({
         "token": token,
         "user": {"id": user.id, "username": user.username, "display_name": user.display_name, "role": user.role},
@@ -58,10 +49,15 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
 
 
 @router.get("/me")
-def me(user: User = Depends(get_current_user)):
+def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    from ..core.access import ResourceGrant, role_allows
+    capabilities = [{"method": grant.method, "path": grant.path}
+                    for grant in db.query(ResourceGrant).filter_by(user_id=user.id).all()
+                    if role_allows(user.role, grant.method, grant.path)]
     return ok({
         "id": user.id,
         "username": user.username,
         "display_name": user.display_name,
         "role": user.role,
+        "capabilities": capabilities,
     })

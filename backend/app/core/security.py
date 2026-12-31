@@ -4,10 +4,10 @@ import hmac
 import json
 import base64
 import time
-import os
+from ..config import settings
 import secrets
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "wms-smart-testing-platform-secret-2026")
+SECRET_KEY = settings.SECRET_KEY
 TOKEN_EXPIRE_HOURS = 2  # token 有效期 2 小时
 
 
@@ -28,11 +28,12 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 
-def create_token(user_id: int, username: str) -> str:
+def create_token(user_id: int, username: str, auth_version: int = 0) -> str:
     """生成 HMAC 签名的 token"""
     payload = {
         "user_id": user_id,
         "username": username,
+        "auth_version": auth_version,
         "exp": int(time.time()) + TOKEN_EXPIRE_HOURS * 3600,
     }
     payload_bytes = json.dumps(payload).encode("utf-8")

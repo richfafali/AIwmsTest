@@ -1,7 +1,7 @@
 """测试执行与缺陷 Schema"""
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ExecutionUpdate(BaseModel):
@@ -38,8 +38,7 @@ class ExecutionOut(BaseModel):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DefectBase(BaseModel):
@@ -63,8 +62,7 @@ class DefectOut(DefectBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DefectUpdate(BaseModel):

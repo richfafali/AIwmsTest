@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from ..crud.test_case import create_case, get_cases_by_ids
 from ..crud.test_case import get_cases
 from ..schemas.test_case import TestCaseCreate, StepBase
+from fastapi import HTTPException
+from .excel_safety import validate_archive, escape_formulas, MAX_ROWS, MAX_COLUMNS
 
 
 def export_cases(db: Session, fmt: str = "xlsx", wms_module=None, priority=None, status=None, keyword=None) -> tuple:
@@ -44,6 +46,7 @@ def export_cases(db: Session, fmt: str = "xlsx", wms_module=None, priority=None,
             c.priority, c.pre_condition or "", c.expected_result or "", c.status, c.creator or "",
         ])
     buf = io.BytesIO()
+    escape_formulas(wb)
     wb.save(buf)
     buf.seek(0)
     return buf.getvalue(), "test_cases.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -51,13 +54,24 @@ def export_cases(db: Session, fmt: str = "xlsx", wms_module=None, priority=None,
 
 def import_cases_from_xlsx(db: Session, file_bytes: bytes) -> dict:
     """从 xlsx 导入用例，返回 {success, failed, errors}"""
-    wb = load_workbook(io.BytesIO(file_bytes), read_only=True)
+    validate_archive(file_bytes)
+    try:
+        wb = load_workbook(io.BytesIO(file_bytes), read_only=True, data_only=True, keep_links=False)
+    except Exception:
+        raise HTTPException(422) from None
     ws = wb.active
-    rows = list(ws.iter_rows(min_row=2, values_only=True))
+    if ws is None or ws.max_column > MAX_COLUMNS or ws.max_row > MAX_ROWS + 1:
+        wb.close()
+        raise HTTPException(413)
+    rows = list(ws.iter_rows(min_row=2, max_row=min(ws.max_row, MAX_ROWS + 1), values_only=True))
+    wb.close()
     success = 0
     errors = []
     for idx, row in enumerate(rows, 2):
-        if not row or not row[1]:
+        if not row or len(row) < 10:
+            errors.append(f"第{idx}行: 列数不足")
+            continue
+        if not row[1]:
             continue
         try:
             title = str(row[1]).strip()
@@ -79,6 +93,7 @@ def import_cases_from_xlsx(db: Session, file_bytes: bytes) -> dict:
             )
             create_case(db, payload)
             success += 1
-        except Exception as e:
-            errors.append(f"第{idx}行: {str(e)}")
+        except Exception:
+            db.rollback()
+            errors.append(f"第{idx}行: 导入失败")
     return {"success": success, "failed": len(errors), "errors": errors}

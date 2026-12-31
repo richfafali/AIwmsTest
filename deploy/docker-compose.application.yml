@@ -1,0 +1,43 @@
+# Optional application template only. Requires a separately reviewed TLS ingress.
+# Do not deploy this incomplete security branch to production.
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    user: '10001:10001'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    environment:
+      APP_ENV: production
+      DB_URL_FILE: /run/secrets/runtime_db_url
+      SECRET_KEY_FILE: /run/secrets/token_signing_key
+      DATA_KEYRING_FILE: /run/secrets/data_keyring
+      DATA_ACTIVE_KID: ${DATA_ACTIVE_KID:?Set the active data key identifier}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set an exact HTTPS origin list}
+      AUTO_INIT: 'false'
+      SCHEDULER_ENABLED: 'false'
+    secrets:
+      - runtime_db_url
+      - token_signing_key
+      - data_keyring
+    networks: [database]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8181/api/health',timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+secrets:
+  runtime_db_url:
+    file: ${RUNTIME_DB_URL_FILE:?Set a protected runtime-only connection file}
+  token_signing_key:
+    file: ${TOKEN_SIGNING_KEY_FILE:?Set a protected signing key file}
+  data_keyring:
+    file: ${DATA_KEYRING_FILE:?Set a protected keyring file}

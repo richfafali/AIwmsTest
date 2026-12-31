@@ -1,0 +1,86 @@
+
+> wms-smart-testing-platform@1.0.0 build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 2380 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.74 kB │ gzip:   0.38 kB
+dist/assets/ApiCaseFormView-CvethECw.css        0.08 kB │ gzip:   0.10 kB
+dist/assets/ApiCaseListView-Lme_x9H0.css        0.11 kB │ gzip:   0.12 kB
+dist/assets/AssertionEditor-cks2YPJr.css        0.14 kB │ gzip:   0.13 kB
+dist/assets/KeyValueEditor-iv6-foQJ.css         0.19 kB │ gzip:   0.14 kB
+dist/assets/JsonViewer-DShE99yh.css             0.41 kB │ gzip:   0.28 kB
+dist/assets/ApiRunDetailView-DjxKtA-O.css       0.43 kB │ gzip:   0.26 kB
+dist/assets/PaginationBar-CIXrSsRG.css          0.63 kB │ gzip:   0.35 kB
+dist/assets/ApiFlowFormView-Dg_DKI5d.css        0.76 kB │ gzip:   0.32 kB
+dist/assets/EnvSelector-PQ8Z-R4G.css            0.86 kB │ gzip:   0.38 kB
+dist/assets/EnvConfigView-CUPVpbAJ.css          1.00 kB │ gzip:   0.36 kB
+dist/assets/LoginView-ByxuoKUZ.css              1.07 kB │ gzip:   0.48 kB
+dist/assets/WordCountView-DYrGNRkT.css          1.33 kB │ gzip:   0.50 kB
+dist/assets/QrCodeView-k6MN9lZ_.css             1.98 kB │ gzip:   0.71 kB
+dist/assets/JsonToolView-t5d4HkpN.css           4.49 kB │ gzip:   1.25 kB
+dist/assets/SrmWorkbenchView-DHvm4wai.css       5.83 kB │ gzip:   1.47 kB
+dist/assets/index-D2RMS36s.css                  7.82 kB │ gzip:   2.12 kB
+dist/assets/LoadTestView-cKNIpOMZ.css           9.58 kB │ gzip:   1.99 kB
+dist/assets/WorkbenchView-CbMLJlIB.css         11.84 kB │ gzip:   2.21 kB
+dist/assets/ApiDebugView-DPFZy_c4.css          12.23 kB │ gzip:   2.64 kB
+dist/assets/StockStrategyView-CtVQzKFx.css     13.86 kB │ gzip:   2.84 kB
+dist/assets/StockInsightView-B8dq1tIv.css      17.92 kB │ gzip:   3.37 kB
+dist/assets/vendor-element-Buz2HJPi.css       360.09 kB │ gzip:  47.94 kB
+dist/assets/execution-CO5evRCA.js               0.29 kB │ gzip:   0.19 kB
+dist/assets/scenario-DyHeKYQs.js                0.29 kB │ gzip:   0.18 kB
+dist/assets/apiRun-CEqHTogf.js                  0.30 kB │ gzip:   0.20 kB
+dist/assets/apiFlow-B4cF8bRe.js                 0.36 kB │ gzip:   0.19 kB
+dist/assets/plan-DLKtiLxW.js                    0.40 kB │ gzip:   0.21 kB
+dist/assets/case-DngL2o52.js                    0.41 kB │ gzip:   0.23 kB
+dist/assets/scenario-DmAqWlO6.js                0.57 kB │ gzip:   0.33 kB
+dist/assets/apiCase-Cv11Uo3H.js                 0.69 kB │ gzip:   0.30 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js        0.77 kB │ gzip:   0.44 kB
+dist/assets/envConfig-Bhi5Yw3G.js               0.84 kB │ gzip:   0.28 kB
+dist/assets/AccessView-DeRVgSFx.js              0.88 kB │ gzip:   0.67 kB
+dist/assets/stock-BbQkW3pe.js                   0.88 kB │ gzip:   0.37 kB
+dist/assets/apiDebug-BebM2SSV.js                0.93 kB │ gzip:   0.41 kB
+dist/assets/JsonViewer-D6N-wdOC.js              0.99 kB │ gzip:   0.62 kB
+dist/assets/PaginationBar-XBAA8KlB.js           1.19 kB │ gzip:   0.67 kB
+dist/assets/EnvSelector-Bj2k2abl.js             1.45 kB │ gzip:   0.87 kB
+dist/assets/KeyValueEditor-DC4tNKGA.js          1.47 kB │ gzip:   0.77 kB
+dist/assets/StepEditor-gggJCoqd.js              2.61 kB │ gzip:   1.15 kB
+dist/assets/AssertionEditor-Cvl74o8L.js         2.83 kB │ gzip:   1.22 kB
+dist/assets/LoginView-DkgjgGrV.js               3.05 kB │ gzip:   1.64 kB
+dist/assets/WordCountView-CCuASsLK.js           3.13 kB │ gzip:   1.78 kB
+dist/assets/ScenarioListView-ceQvHCsV.js        4.35 kB │ gzip:   1.81 kB
+dist/assets/ApiFlowListView-BRvC9V9s.js         4.59 kB │ gzip:   1.89 kB
+dist/assets/ApiRunListView-DsqeHiOG.js          4.79 kB │ gzip:   2.03 kB
+dist/assets/CaseFormView-DHc_L15p.js            4.84 kB │ gzip:   1.69 kB
+dist/assets/PlanDetailView-cdS2Bomr.js          4.93 kB │ gzip:   2.08 kB
+dist/assets/ScenarioFormView-k78g3r6u.js        4.96 kB │ gzip:   1.78 kB
+dist/assets/CaseListView-D8sYv73U.js            5.19 kB │ gzip:   2.16 kB
+dist/assets/PlanListView-byGZ6seF.js            5.79 kB │ gzip:   2.15 kB
+dist/assets/ExecutionView-WX4O84Si.js           5.89 kB │ gzip:   2.35 kB
+dist/assets/ReportView-CogY9mGC.js              5.93 kB │ gzip:   2.23 kB
+dist/assets/ApiCaseListView-CnhkQBjT.js         7.97 kB │ gzip:   2.89 kB
+dist/assets/DashboardView-BfD0u2Oi.js           8.58 kB │ gzip:   2.72 kB
+dist/assets/SrmWorkbenchView-DHkzP_Tw.js        8.95 kB │ gzip:   3.61 kB
+dist/assets/ApiTaskListView-BQfN0n1W.js         9.03 kB │ gzip:   3.06 kB
+dist/assets/ApiRunDetailView-jb5X7j9j.js       10.98 kB │ gzip:   3.70 kB
+dist/assets/ApiFlowFormView-BIZGp9Cr.js        12.15 kB │ gzip:   3.49 kB
+dist/assets/ApiCaseFormView-CT9-vZbz.js        12.45 kB │ gzip:   3.94 kB
+dist/assets/JsonToolView-Bl9Skmun.js           14.33 kB │ gzip:   5.45 kB
+dist/assets/StockInsightView-Cd2OosNQ.js       19.77 kB │ gzip:   7.09 kB
+dist/assets/LoadTestView-CQoTFYcx.js           22.78 kB │ gzip:   7.98 kB
+dist/assets/EnvConfigView-BTyNk_O2.js          25.40 kB │ gzip:   6.19 kB
+dist/assets/QrCodeView-D-XK2qDz.js             28.48 kB │ gzip:  10.96 kB
+dist/assets/vendor-vue-B6ga1jAV.js             30.30 kB │ gzip:  11.80 kB
+dist/assets/StockStrategyView-G1ajJhu-.js      47.42 kB │ gzip:  16.02 kB
+dist/assets/ApiDebugView-ChmaEbHU.js           56.75 kB │ gzip:  17.09 kB
+dist/assets/index-CWMhtUyz.js                  85.31 kB │ gzip:  30.39 kB
+dist/assets/WorkbenchView-s1nuiAL5.js         120.01 kB │ gzip:  23.11 kB
+dist/assets/vendor-echarts-DUBRDcv9.js      1,109.16 kB │ gzip: 366.34 kB
+dist/assets/vendor-element-ua5OPz8P.js      1,126.80 kB │ gzip: 351.61 kB
+
+[INEFFECTIVE_DYNAMIC_IMPORT] src/stores/auth.js is dynamically imported by src/api/http.js but also statically imported by src/router/index.js, src/views/auth/AccessView.vue, src/views/auth/LoginView.vue, src/views/layout/MainLayout.vue, src/views/reports/ReportView.vue, dynamic import will not move module into another chunk.
+
+✓ built in 2.34s

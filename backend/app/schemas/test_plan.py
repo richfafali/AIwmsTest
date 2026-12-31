@@ -1,7 +1,7 @@
 """测试计划 Schema"""
 from typing import Optional, List
 from datetime import date, datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class TestPlanBase(BaseModel):
@@ -29,8 +29,7 @@ class TestPlanOut(TestPlanBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PlanCaseAssign(BaseModel):

@@ -31,7 +31,7 @@ def list_env_configs(
 ):
     result = crud.get_env_configs(db, category, env_type, status, page, size)
     return ok({
-        "items": [EnvConfigOut.from_orm(i).dict() for i in result["items"]],
+        "items": [EnvConfigOut.model_validate(i).model_dump() for i in result["items"]],
         "total": result["total"],
         "page": page,
         "size": size,

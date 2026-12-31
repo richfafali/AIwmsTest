@@ -2,6 +2,7 @@
 from sqlalchemy import Column, BigInteger, Integer, String, Text, DateTime, func
 from ..database import Base
 from .test_case import PK
+from ..core.password_storage import StoredPassword
 
 
 class EnvDbConfig(Base):
@@ -15,7 +16,7 @@ class EnvDbConfig(Base):
     db_port = Column(Integer, default=3306)                         # 端口
     db_name = Column(String(64))                                    # 数据库名
     db_user = Column(String(64))                                    # 用户名
-    db_password = Column(String(128))                               # 密码
+    db_password = Column(StoredPassword())                           # 密码
     remark = Column(Text)                                           # 备注
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

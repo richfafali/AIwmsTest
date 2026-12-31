@@ -1,0 +1,5 @@
+Docker: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Wrapper exit_code=0 is not a successful daemon check.
+GitHub: gh api user --silent exit_code=4; CLI requires login or GH_TOKEN. No push or PR performed.
+Baseline: timeout 15 git ls-remote origin refs/heads/main exit_code=0; main c82fb467c38fde8b370d64db353cb08fd986e1d6.
+Backend: Python 3.11.2, Linux x86_64; clean hashed dependency install under /tmp/aiwms-round3-locked.
+Tests: ephemeral SQLite and synthetic credentials only. No real external tasks, user grants, real data migration or production operations.

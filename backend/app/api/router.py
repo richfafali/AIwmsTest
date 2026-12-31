@@ -1,5 +1,6 @@
 """API 路由聚合"""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from ..core.access import authorize_request
 from .auth import router as auth_router
 from .test_cases import router as cases_router
 from .scenarios import router as scenarios_router
@@ -22,7 +23,7 @@ from .api_tasks import router as api_tasks_router
 from .stock import router as stock_router
 from .load_test import router as load_test_router
 
-api_router = APIRouter()
+api_router = APIRouter(dependencies=[Depends(authorize_request)])
 api_router.include_router(auth_router, prefix="/auth", tags=["认证"])
 api_router.include_router(cases_router, prefix="/test-cases", tags=["测试用例"])
 api_router.include_router(scenarios_router, prefix="/scenarios", tags=["业务场景"])

@@ -1,7 +1,7 @@
 """认证 Schema"""
 from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class RegisterRequest(BaseModel):
@@ -26,5 +26,4 @@ class UserOut(BaseModel):
     display_name: Optional[str] = None
     role: str = "tester"
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

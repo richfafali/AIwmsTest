@@ -1,26 +1,87 @@
-"""简单加密工具（用于敏感配置项，无外部依赖）"""
+"""Authenticated configuration storage with explicit, read-only legacy support.
+
+Legacy storage has no authentication. A successful decode does not prove the
+key is correct; verify a trusted sample before migrating real data.
+"""
 import base64
+import binascii
 import hashlib
-import os
+import json
+import re
 
-_SECRET = os.environ.get("SECRET_KEY", "wms-smart-testing-platform-secret-2026")
+from cryptography.fernet import Fernet, InvalidToken
 
 
-def _xor_key(data: bytes, key: bytes) -> bytes:
-    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
+class SecretStorageError(ValueError):
+    def __init__(self):
+        super().__init__("sensitive configuration unavailable")
+
+
+class SecretCipher:
+    def __init__(self, keyring, active_kid, legacy_key=""):
+        try:
+            keys = json.loads(keyring) if isinstance(keyring, str) else keyring
+            if not isinstance(keys, dict) or not keys or active_kid not in keys:
+                raise ValueError()
+            self.keys = {}
+            for kid, value in keys.items():
+                if not isinstance(kid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", kid):
+                    raise ValueError()
+                if not isinstance(value, str):
+                    raise ValueError()
+                self.keys[kid] = Fernet(value.encode("ascii"))
+            if not isinstance(legacy_key, str):
+                raise ValueError()
+        except (ValueError, TypeError, UnicodeError, binascii.Error):
+            raise SecretStorageError() from None
+        self.active_kid = active_kid
+        self.legacy_key = legacy_key
+
+    def encrypt(self, plaintext):
+        if not isinstance(plaintext, str):
+            raise SecretStorageError()
+        # Authenticate the identifier too, including accidental duplicate keys.
+        payload = json.dumps([self.active_kid, plaintext], ensure_ascii=False).encode("utf-8")
+        token = self.keys[self.active_kid].encrypt(payload).decode("ascii")
+        return "enc:v2:" + self.active_kid + ":" + token
+
+    def decrypt(self, value, *, allow_plaintext=False):
+        if not isinstance(value, str):
+            raise SecretStorageError()
+        if value.startswith("enc:v2:"):
+            try:
+                _, _, kid, token = value.split(":", 3)
+                payload = json.loads(self.keys[kid].decrypt(token.encode("ascii")))
+                if (not isinstance(payload, list) or len(payload) != 2
+                        or payload[0] != kid or not isinstance(payload[1], str)):
+                    raise ValueError()
+                return payload[1]
+            except (ValueError, KeyError, TypeError, UnicodeError, InvalidToken):
+                raise SecretStorageError() from None
+        if value.startswith("enc:"):
+            # Exact old storage reader only. Never writes this format and never
+            # infers a key from signing configuration or a built-in constant.
+            if not self.legacy_key:
+                raise SecretStorageError()
+            try:
+                raw = base64.b64decode(value[4:], validate=True)
+                key = hashlib.sha256(self.legacy_key.encode()).digest()
+                return bytes(b ^ key[i % len(key)] for i, b in enumerate(raw)).decode("utf-8")
+            except (ValueError, UnicodeError, binascii.Error):
+                raise SecretStorageError() from None
+        if allow_plaintext:
+            return value
+        raise SecretStorageError()
+
+
+def configured_cipher():
+    from ..config import settings
+    return SecretCipher(settings.DATA_KEYRING, settings.DATA_ACTIVE_KID, settings.LEGACY_DATA_KEY)
 
 
 def encrypt(plaintext: str) -> str:
-    """加密明文，返回 enc: 前缀的 base64 字符串"""
-    key = hashlib.sha256(_SECRET.encode()).digest()
-    encrypted = _xor_key(plaintext.encode("utf-8"), key)
-    return "enc:" + base64.b64encode(encrypted).decode("utf-8")
+    return configured_cipher().encrypt(plaintext)
 
 
 def decrypt(ciphertext: str) -> str:
-    """解密，若非加密格式则原样返回"""
-    if not ciphertext or not ciphertext.startswith("enc:"):
-        return ciphertext
-    key = hashlib.sha256(_SECRET.encode()).digest()
-    encrypted = base64.b64decode(ciphertext[4:])
-    return _xor_key(encrypted, key).decode("utf-8")
+    return configured_cipher().decrypt(ciphertext)

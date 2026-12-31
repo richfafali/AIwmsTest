@@ -1,42 +1,18 @@
 """进程内定时任务调度器（APScheduler BackgroundScheduler）"""
-from datetime import datetime
-
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from ..database import SessionLocal
-from ..models.api_automation import ApiTask, ApiFlow, ApiCase
-from .api_executor import start_flow_run, run_single_case
+from ..models.api_automation import ApiTask
 
 _scheduler = None
 
 
 def trigger_task(db, task: ApiTask, trigger="manual"):
     """按任务目标执行（场景走后台线程，单用例同步），返回本次产生的执行记录列表"""
-    runs = []
-    ids = task.target_ids or []
-    if not isinstance(ids, list):
-        ids = [ids]
-    operator = task.owner or "系统"
-    for tid in ids:
-        try:
-            tid = int(tid)
-        except (ValueError, TypeError):
-            continue
-        if task.target_type == "flow":
-            flow = db.query(ApiFlow).filter(ApiFlow.id == tid).first()
-            if flow:
-                runs.append(start_flow_run(db, flow, task.env_config_id, operator, trigger))
-        else:
-            case = db.query(ApiCase).filter(ApiCase.id == tid).first()
-            if case:
-                runs.append(run_single_case(db, case, task.env_config_id, operator, trigger))
-    if runs:
-        task.last_run_id = runs[-1].id
-        task.last_run_at = datetime.now()
-        task.last_status = runs[-1].status
-        db.commit()
-    return runs
+    # Existing tasks have only mutable owner text, not a trustworthy principal.
+    # Keep them inert until a reviewed initiator/scope migration is available.
+    raise RuntimeError("background execution quarantined pending initiator authorization")
 
 
 def _job(task_id: int):
@@ -45,9 +21,9 @@ def _job(task_id: int):
         task = db.query(ApiTask).filter(ApiTask.id == task_id).first()
         if task and task.enabled:
             trigger_task(db, task, trigger="cron")
-    except Exception as e:  # noqa
+    except Exception:
         db.rollback()
-        print(f"[scheduler] 任务 {task_id} 执行异常: {e}")
+        print("event=scheduler_task_failed result=error")
     finally:
         db.close()
 
@@ -57,8 +33,8 @@ def _add_task(task: ApiTask):
         return
     try:
         trigger = CronTrigger.from_crontab(task.cron_expr)
-    except ValueError as e:
-        print(f"[scheduler] 任务 {task.id} cron 表达式无效: {e}")
+    except ValueError:
+        print("event=scheduler_cron_invalid result=error")
         return
     _scheduler.add_job(_job, trigger, args=[task.id], id=f"api_task_{task.id}",
                        replace_existing=True, misfire_grace_time=3600)

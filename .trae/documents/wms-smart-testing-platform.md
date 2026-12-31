@@ -101,8 +101,8 @@ KpiCards(总用例/计划/执行数、整体通过率、待处理缺陷)、Progr
 
 ## 本地部署策略 (Windows 一键启动)
 
-- **MySQL**：deploy/docker-compose.yml 用 mysql:8.0 镜像，端口 3307:3306（避开本地 MySQL 冲突），root 密码 root，库 wms_test，挂载 init.sql 到 /docker-entrypoint-initdb.d/ 首启自动建表，mysql-data 卷持久化。
-- **后端**：venv + pip install -r requirements.txt + 配置 .env(DB_URL=mysql+pymysql://root:root@127.0.0.1:3307/wms_test, CORS_ORIGINS=["http://localhost:5173"]) + uvicorn app.main:app --reload --port 8000。Swagger 文档 http://localhost:8000/docs。
+- **MySQL**：必须安全注入凭据，不使用默认账号密码；部署配置与数据库权限需按安全整改方案重新验收。
+- **后端**：显式设置 APP_ENV、DB_URL/DB_URL_FILE、SECRET_KEY/SECRET_KEY_FILE 和严格 CORS；不在示例提供凭据。详见 backend/docs/startup-configuration.md。
 - **前端**：npm install + vite.config.js proxy /api -> http://localhost:8000 + npm run dev -> http://localhost:5173。
 - **CORS**：CORSMiddleware allow_origins 读 .env，allow_credentials=True。
 - **一键脚本**：deploy/start.bat 自动起 MySQL→等健康→建 venv→起后端→起前端→打开浏览器；deploy/stop.bat 停止全部。

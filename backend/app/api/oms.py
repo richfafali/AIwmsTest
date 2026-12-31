@@ -35,9 +35,7 @@ def _normalize_order_no(raw):
     return re.sub(r"^.*?订单号[:：]\s*", "", text).strip()
 
 
-# ESB 在线令牌（固定值，按接口区分）
-ESB_ONLINE_TOKEN_031 = "rPlSk46zpCBaH5vPK68hq5xN0XBhVODnEJzMmPBR3Wa2VR2xL1kAOpLK9owcYkQYQ1zM/+rj+uY="
-ESB_ONLINE_TOKEN_046 = "rPlSk46zpCBaH5vPK68hq5xN0XBhVODnEJzMmPBR3Wa2VR2xL1kAOoBBy0YIzSuq9uZz2LGHhfc="
+# ESB 在线令牌按环境从敏感变量注入，源码不提供回退值。
 
 
 @router.post("/get-token")
@@ -173,7 +171,10 @@ def oms_import_sap_inventory(config_id: int, payload: dict, db: Session = Depend
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
-    req.add_header("OnlineToken", ESB_ONLINE_TOKEN_031)
+    online_token = get_decrypted_value(db, config_id, "esb_online_token_031")
+    if not online_token:
+        return fail("ESB token is not configured", 400)
+    req.add_header("OnlineToken", online_token)
 
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -245,7 +246,10 @@ def oms_query_sap_available(config_id: int, payload: dict, db: Session = Depends
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
-    req.add_header("OnlineToken", ESB_ONLINE_TOKEN_046)
+    online_token = get_decrypted_value(db, config_id, "esb_online_token_046")
+    if not online_token:
+        return fail("ESB token is not configured", 400)
+    req.add_header("OnlineToken", online_token)
 
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:

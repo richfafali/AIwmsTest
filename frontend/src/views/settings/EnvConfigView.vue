@@ -149,10 +149,10 @@
           <el-input v-model="form.db_name" :placeholder="form.db_type === 'sqlite' ? '数据库文件路径 / 服务名' : 'wms_test_stg'" />
         </el-form-item>
         <el-form-item label="用户名" prop="db_user">
-          <el-input v-model="form.db_user" placeholder="root" :disabled="form.db_type === 'sqlite'" />
+          <el-input v-model="form.db_user" placeholder="请显式填写配置" :disabled="form.db_type === 'sqlite'" />
         </el-form-item>
         <el-form-item label="密码" prop="db_password">
-          <el-input v-model="form.db_password" type="password" show-password placeholder="root" :disabled="form.db_type === 'sqlite'" />
+          <el-input v-model="form.db_password" type="password" show-password placeholder="请显式填写配置" :disabled="form.db_type === 'sqlite'" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button :icon="Connection" :loading="testingConn" @click="handleTestConnection">测试连接</el-button>
@@ -355,10 +355,10 @@
             <el-input v-model="dbForm.db_name" :placeholder="dbForm.db_type === 'sqlite' ? '数据库文件路径' : 'wms_test_stg'" />
           </el-form-item>
           <el-form-item label="用户名" prop="db_user">
-            <el-input v-model="dbForm.db_user" placeholder="root" :disabled="dbForm.db_type === 'sqlite'" />
+            <el-input v-model="dbForm.db_user" placeholder="请显式填写配置" :disabled="dbForm.db_type === 'sqlite'" />
           </el-form-item>
           <el-form-item label="密码" prop="db_password">
-            <el-input v-model="dbForm.db_password" type="password" show-password placeholder="root" :disabled="dbForm.db_type === 'sqlite'" />
+            <el-input v-model="dbForm.db_password" type="password" show-password placeholder="请显式填写配置" :disabled="dbForm.db_type === 'sqlite'" />
           </el-form-item>
           <el-form-item label=" ">
             <el-button :icon="Connection" :loading="dbTesting" @click="handleTestDbForm">测试连接</el-button>
@@ -413,8 +413,8 @@ const defaultForm = () => ({
   db_host: '127.0.0.1',
   db_port: 3306,
   db_name: '',
-  db_user: 'root',
-  db_password: 'root',
+  db_user: '',
+  db_password: '',
   status: '启用',
   remark: '',
 })
@@ -621,7 +621,7 @@ const varRules = {
 }
 
 const varTypeTag = (type) => {
-  const map = { string: 'info', number: 'success', boolean: 'warning', secret: 'danger' }
+  const map = { string: 'info', number: 'success', boolean: 'warning', secret: 'danger' } // pragma: allowlist secret -- UI tag name, no credential
   return map[type] || 'info'
 }
 
@@ -731,8 +731,8 @@ const defaultDbForm = () => ({
   db_host: '127.0.0.1',
   db_port: 3306,
   db_name: '',
-  db_user: 'root',
-  db_password: 'root',
+  db_user: '',
+  db_password: '',
   remark: '',
 })
 

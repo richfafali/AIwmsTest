@@ -97,6 +97,7 @@ def get_plan_report(db: Session, plan_id: int) -> dict:
 
 
 def export_report_xlsx(db: Session, plan_id: int) -> io.BytesIO:
+    from .excel_safety import escape_formulas
     report = get_plan_report(db, plan_id)
     wb = Workbook()
     # 概览 sheet
@@ -126,6 +127,7 @@ def export_report_xlsx(db: Session, plan_id: int) -> io.BytesIO:
         ws3.append([d["defect_no"], d["title"], d["severity"], d["status"], d["assignee"] or ""])
 
     buf = io.BytesIO()
+    escape_formulas(wb)
     wb.save(buf)
     buf.seek(0)
     return buf

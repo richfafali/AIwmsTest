@@ -21,7 +21,7 @@ class DbTestConnectionReq(BaseModel):
 
 
 def _to_out(item) -> dict:
-    return EnvDbConfigOut.from_orm(item).dict()
+    return EnvDbConfigOut.model_validate(item).model_dump()
 
 
 @router.get("/{env_config_id}/db-configs")

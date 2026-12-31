@@ -1,7 +1,7 @@
 """业务场景 Schema"""
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ScenarioStepBase(BaseModel):
@@ -14,8 +14,7 @@ class ScenarioStepBase(BaseModel):
 class ScenarioStepOut(ScenarioStepBase):
     id: int
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ScenarioBase(BaseModel):
@@ -47,5 +46,4 @@ class ScenarioOut(ScenarioBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

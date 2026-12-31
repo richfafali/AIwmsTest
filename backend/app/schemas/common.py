@@ -22,5 +22,8 @@ def ok(data: Any = None, message: str = "ok") -> dict:
     return {"code": 0, "message": message, "data": data}
 
 
-def fail(message: str = "error", code: int = 1, data: Any = None) -> dict:
-    return {"code": code, "message": message, "data": data}
+def fail(message: str = "error", code: int = 1, data: Any = None):
+    # Legacy callers sometimes pass raw upstream exceptions and diagnostic data.
+    # Neither is safe to expose. Use a stable status-derived contract instead.
+    from ..core.errors import error_response
+    return error_response(code if 400 <= code <= 599 else 400)

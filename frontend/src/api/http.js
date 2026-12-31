@@ -38,15 +38,22 @@ http.interceptors.response.use(
     }
     return res
   },
-  (error) => {
+  async (error) => {
+    let body = error.response?.data
+    if (body instanceof Blob && body.type.includes('application/json')) {
+      try { body = JSON.parse(await body.text()) } catch { body = null }
+    }
     if (error.response && error.response.status === 401) {
       // token 过期或无效，清除并跳转登录
       localStorage.removeItem('wms_token')
       localStorage.removeItem('wms_user')
+      const { useAuthStore } = await import('../stores/auth')
+      useAuthStore().logout()
       ElMessage.warning('登录已过期，请重新登录')
       router.push('/login')
     } else if (!error.config?.skipErrorHandler) {
-      ElMessage.error(error.response?.data?.detail || error.message || '网络异常')
+      const trace = body?.trace_id ? `（追踪号：${body.trace_id}）` : ''
+      ElMessage.error((body?.message || '请求失败，请稍后重试') + trace)
     }
     return Promise.reject(error)
   }

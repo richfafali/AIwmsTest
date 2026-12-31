@@ -29,7 +29,7 @@ def list_cases(
 
 @router.post("")
 def create_case(payload: ApiCaseCreate, db: Session = Depends(get_db)):
-    data = payload.dict()
+    data = payload.model_dump()
     case = ApiCase(case_no=crud.next_case_no(db), **data)
     db.add(case)
     db.commit()
@@ -108,7 +108,7 @@ def update_case(case_id: int, payload: ApiCaseUpdate, db: Session = Depends(get_
     case = db.query(ApiCase).filter(ApiCase.id == case_id).first()
     if not case:
         return fail("接口用例不存在", 404)
-    for k, v in payload.dict(exclude_unset=True).items():
+    for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(case, k, v)
     case.updated_at = datetime.now()
     db.commit()

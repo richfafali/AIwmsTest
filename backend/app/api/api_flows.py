@@ -48,7 +48,7 @@ def list_flows(
 
 @router.post("")
 def create_flow(payload: ApiFlowCreate, db: Session = Depends(get_db)):
-    data = payload.dict(exclude={"steps"})
+    data = payload.model_dump(exclude={"steps"})
     flow = ApiFlow(flow_no=crud.next_flow_no(db), **data)
     db.add(flow)
     db.commit()
@@ -73,7 +73,7 @@ def update_flow(flow_id: int, payload: ApiFlowUpdate, db: Session = Depends(get_
     flow = db.query(ApiFlow).filter(ApiFlow.id == flow_id).first()
     if not flow:
         return fail("接口场景不存在", 404)
-    for k, v in payload.dict(exclude_unset=True, exclude={"steps"}).items():
+    for k, v in payload.model_dump(exclude_unset=True, exclude={"steps"}).items():
         setattr(flow, k, v)
     if payload.steps is not None:
         _write_steps(db, flow_id, payload.steps)

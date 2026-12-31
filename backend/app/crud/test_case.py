@@ -81,7 +81,7 @@ def update_case(db: Session, case_id: int, payload: TestCaseUpdate) -> Optional[
     case = get_case(db, case_id)
     if not case:
         return None
-    data = payload.dict(exclude_unset=True, exclude={"steps"})
+    data = payload.model_dump(exclude_unset=True, exclude={"steps"})
     for k, v in data.items():
         setattr(case, k, v)
     if payload.steps is not None:
