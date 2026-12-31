@@ -1,4 +1,4 @@
-# Optional application template only. Requires a separately reviewed TLS ingress.
+# Application template; combine docker-compose.tls.yml for the TLS ingress.
 # Do not deploy this incomplete security branch to production.
 services:
   backend:

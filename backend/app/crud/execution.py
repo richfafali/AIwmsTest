@@ -9,8 +9,9 @@ from ..schemas.execution import ExecutionUpdate, BatchExecutionUpdate
 
 
 def _next_defect_no(db: Session) -> str:
-    last = db.query(Defect).order_by(Defect.id.desc()).first()
-    seq = (last.id + 1) if last else 1
+    # Identifier allocation is global; only a scalar sequence value is read.
+    from sqlalchemy import select, func
+    seq = (db.connection().scalar(select(func.max(Defect.id))) or 0) + 1
     return f"DEF-2026-{seq:04d}"
 
 
@@ -84,9 +85,12 @@ def update_execution(db: Session, exe_id: int, payload: ExecutionUpdate):
 
 
 def batch_update(db: Session, payload: BatchExecutionUpdate):
+    from fastapi import HTTPException
+    rows = [get_execution(db, eid) for eid in payload.ids]
+    if any(row is None for row in rows):
+        raise HTTPException(404)
     updated = 0
-    for eid in payload.ids:
-        exe = get_execution(db, eid)
+    for exe in rows:
         if exe:
             exe.execution_status = payload.execution_status
             if payload.executor:

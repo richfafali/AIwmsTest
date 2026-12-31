@@ -3,8 +3,8 @@
     <div class="page-header">
       <h2>测试执行</h2>
       <div>
-        <el-button @click="$router.push('/plans')">返回计划</el-button>
-        <el-button type="warning" @click="$router.push(`/reports/${planId}`)">查看报告</el-button>
+        <el-button v-if="can('GET', '/api/test-plans')" @click="$router.push('/plans')">返回计划</el-button>
+        <el-button v-if="can('GET', `/api/reports/plan/${planId}`)" type="warning" @click="$router.push(`/reports/${planId}`)">查看报告</el-button>
       </div>
     </div>
 
@@ -12,8 +12,8 @@
       <el-select v-model="filters.status" placeholder="执行状态" clearable style="width: 140px" @change="loadData">
         <el-option v-for="s in statuses" :key="s" :label="s" :value="s" />
       </el-select>
-      <el-button type="success" size="small" @click="handleBatch('通过')">批量通过</el-button>
-      <el-button type="danger" size="small" @click="handleBatch('跳过')">批量跳过</el-button>
+      <el-button v-if="can('POST', '/api/executions/batch-update')" type="success" size="small" @click="handleBatch('通过')">批量通过</el-button>
+      <el-button v-if="can('POST', '/api/executions/batch-update')" type="danger" size="small" @click="handleBatch('跳过')">批量跳过</el-button>
       <span style="color:#909399; font-size: 13px; margin-left: 12px;">已选 {{ selected.length }} 条</span>
     </div>
 
@@ -32,9 +32,9 @@
       <el-table-column prop="executed_at" label="执行时间" width="160" align="center" />
       <el-table-column label="操作" width="240" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button size="small" type="success" @click="quickUpdate(row, '通过')">通过</el-button>
-          <el-button size="small" type="danger" @click="openFail(row, '失败')">失败</el-button>
-          <el-button size="small" type="warning" @click="openFail(row, '阻塞')">阻塞</el-button>
+          <el-button v-if="can('PUT', `/api/executions/${row.id}`)" size="small" type="success" @click="quickUpdate(row, '通过')">通过</el-button>
+          <el-button v-if="can('PUT', `/api/executions/${row.id}`)" size="small" type="danger" @click="openFail(row, '失败')">失败</el-button>
+          <el-button v-if="can('PUT', `/api/executions/${row.id}`)" size="small" type="warning" @click="openFail(row, '阻塞')">阻塞</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -61,7 +61,7 @@
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitDialog">确认</el-button>
+        <el-button v-if="can('PUT', `/api/executions/${dialogForm.id}`)" type="primary" @click="submitDialog">确认</el-button>
       </template>
     </el-dialog>
 
@@ -77,6 +77,8 @@
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'

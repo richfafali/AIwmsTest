@@ -16,6 +16,26 @@ spec.loader.exec_module(cli)
 
 
 class SchemaMigrationTests(unittest.TestCase):
+    def test_audit_retry_preserves_history_and_rejects_schema_drift(self):
+        engine = create_engine("sqlite://")
+        config = cli.migration_config()
+        with engine.begin() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+            connection.execute(text("INSERT INTO audit_events(action,result,trace_id) VALUES ('synthetic','success','synthetic')"))
+            connection.execute(text("UPDATE alembic_version SET version_num='0003_access_boundary'"))
+            command.upgrade(config, "head")
+            self.assertEqual(connection.scalar(text("SELECT COUNT(*) FROM audit_events")), 1)
+            connection.execute(text("UPDATE alembic_version SET version_num='0003_access_boundary'"))
+            connection.execute(text("ALTER TABLE audit_events ADD COLUMN unreviewed TEXT"))
+        with self.assertRaises(RuntimeError):
+            with engine.begin() as connection:
+                config.attributes["connection"] = connection
+                command.upgrade(config, "head")
+        with self.assertRaises(RuntimeError):
+            require_schema_head(engine)
+        engine.dispose()
+
     def test_partial_upgrade_reuses_verified_journal_and_preserves_column_expansion(self):
         # Model a process interruption after DDL, before the revision stamp.
         engine = create_engine("sqlite://")
@@ -81,8 +101,11 @@ class SchemaMigrationTests(unittest.TestCase):
                 self.assertEqual(connection.execute(text("SELECT db_password FROM env_db_configs")).scalar_one(), "synthetic-before")
                 self.assertEqual(connection.execute(text("SELECT role,is_active,auth_version FROM users WHERE id=1")).one(), ("tester", 1, 0))
                 self.assertEqual(connection.scalar(text("SELECT COUNT(*) FROM resource_grants")), 0)
+                self.assertEqual(connection.scalar(text("SELECT COUNT(*) FROM scopes")), 0)
+                self.assertEqual(connection.scalar(text("SELECT COUNT(*) FROM scope_memberships")), 0)
+                self.assertIsNone(connection.scalar(text("SELECT scope_id FROM env_db_configs WHERE id=1")))
             require_schema_head(engine)
-            self.assertEqual(len(inspect(engine).get_table_names()), 29)
+            self.assertEqual(len(inspect(engine).get_table_names()), 32)
             with self.assertRaises(RuntimeError):
                 with engine.begin() as connection:
                     config.attributes["connection"] = connection

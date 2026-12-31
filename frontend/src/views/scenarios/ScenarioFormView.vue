@@ -4,7 +4,7 @@
       <h2>{{ isEdit ? '编辑场景' : '新建场景' }}</h2>
       <div>
         <el-button @click="$router.back()">返回</el-button>
-        <el-button type="primary" @click="handleSave">保存</el-button>
+        <el-button v-if="can(isEdit ? 'PUT' : 'POST', isEdit ? `/api/scenarios/${route.params.id}` : '/api/scenarios')" type="primary" @click="handleSave">保存</el-button>
       </div>
     </div>
 
@@ -74,6 +74,8 @@
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'

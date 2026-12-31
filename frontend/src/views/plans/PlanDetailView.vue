@@ -3,10 +3,10 @@
     <div class="page-header">
       <h2>计划详情</h2>
       <div>
-        <el-button @click="$router.push('/plans')">返回</el-button>
-        <el-button type="success" @click="$router.push(`/executions/${planId}`)" v-if="plan.status !== '待执行' || linkedCases.length">进入执行</el-button>
-        <el-button type="warning" @click="$router.push(`/reports/${planId}`)">查看报告</el-button>
-        <el-button type="primary" @click="handleStart" v-if="plan.status === '待执行'">启动计划</el-button>
+        <el-button v-if="can('GET', '/api/test-plans')" @click="$router.push('/plans')">返回</el-button>
+        <el-button type="success" @click="$router.push(`/executions/${planId}`)" v-if="(plan.status !== '待执行' || linkedCases.length) && can('GET', '/api/executions')">进入执行</el-button>
+        <el-button v-if="can('GET', `/api/reports/plan/${planId}`)" type="warning" @click="$router.push(`/reports/${planId}`)">查看报告</el-button>
+        <el-button type="primary" @click="handleStart" v-if="plan.status === '待执行' && can('POST', `/api/test-plans/${planId}/start`)">启动计划</el-button>
       </div>
     </div>
 
@@ -28,7 +28,7 @@
     <el-card>
       <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
         <span style="font-weight: 600;">关联用例 ({{ linkedCases.length }})</span>
-        <el-button type="primary" size="small" @click="showAdd = true">添加用例</el-button>
+        <el-button v-if="can('POST', `/api/test-plans/${planId}/cases`)" type="primary" size="small" @click="showAdd = true">添加用例</el-button>
       </div>
       <el-table :data="linkedCases" border fit style="width: 100%">
         <el-table-column prop="case_no" label="用例编号" width="140" align="center" />
@@ -37,7 +37,7 @@
         <el-table-column prop="priority" label="优先级" width="80" align="center" />
         <el-table-column label="操作" width="100" align="center">
           <template #default="{ row }">
-            <el-button size="small" type="danger" @click="handleRemove(row)">移除</el-button>
+            <el-button v-if="can('DELETE', `/api/test-plans/${planId}/cases/${row.id}`)" size="small" type="danger" @click="handleRemove(row)">移除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -53,13 +53,15 @@
       </el-table>
       <template #footer>
         <el-button @click="showAdd = false">取消</el-button>
-        <el-button type="primary" @click="handleAdd">添加选中</el-button>
+        <el-button v-if="can('POST', `/api/test-plans/${planId}/cases`)" type="primary" @click="handleAdd">添加选中</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'

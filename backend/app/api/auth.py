@@ -38,7 +38,12 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/login")
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    from ..core.audit import record_login
+    from ..core.access import ROLES
     user = crud_user.authenticate(db, payload.username, payload.password)
+    if user and user.role not in ROLES:
+        user = None
+    record_login(db, user.id if user else None, bool(user))
     if not user:
         return fail("用户名或密码错误", 401)
     token = create_token(user.id, user.username, user.auth_version)
@@ -51,6 +56,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
 @router.get("/me")
 def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     from ..core.access import ResourceGrant, role_allows
+    from ..models.scope import Scope, ScopeMembership
     capabilities = [{"method": grant.method, "path": grant.path}
                     for grant in db.query(ResourceGrant).filter_by(user_id=user.id).all()
                     if role_allows(user.role, grant.method, grant.path)]
@@ -60,4 +66,9 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
         "display_name": user.display_name,
         "role": user.role,
         "capabilities": capabilities,
+        "scopes": [{"id": scope.id, "name": scope.name, "permission": membership.permission}
+                   for scope, membership in db.query(Scope, ScopeMembership).join(
+                       ScopeMembership, ScopeMembership.scope_id == Scope.id).filter(
+                           ScopeMembership.user_id == user.id, Scope.is_active.is_(True),
+                           ScopeMembership.permission.in_(["read", "write"])).order_by(Scope.id).all()],
     })

@@ -9,6 +9,8 @@ from .env_config import EnvConfig
 from .env_variable import EnvVariable
 from .env_db_config import EnvDbConfig
 from .operation_log import OperationLog
+from .audit_event import AuditEvent
+from .scope import Scope, ScopeMembership
 from .api_automation import (
     ApiCase, ApiCaseVersion, ApiCaseDataset,
     ApiFlow, ApiFlowStep,
@@ -29,6 +31,7 @@ __all__ = [
     "EnvVariable",
     "EnvDbConfig",
     "OperationLog",
+    "AuditEvent",
     "ApiCase", "ApiCaseVersion", "ApiCaseDataset",
     "ApiFlow", "ApiFlowStep",
     "ApiRun", "ApiRunStep",

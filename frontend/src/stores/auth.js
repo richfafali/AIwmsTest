@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { authApi } from '../api/auth'
+import { selectAuthorizedScope } from '../security/access'
+import { useEnvStore } from './env'
 
 const TOKEN_KEY = 'wms_token'
 const USER_KEY = 'wms_user'
@@ -10,6 +12,7 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: localStorage.getItem(TOKEN_KEY) || '',
     user: JSON.parse(localStorage.getItem(USER_KEY) || 'null'),
+    scopeId: localStorage.getItem('wms_scope_id') || '',
   }),
 
   getters: {
@@ -20,7 +23,17 @@ export const useAuthStore = defineStore('auth', {
     async refreshUser() {
       const res = await authApi.me()
       this.user = res.data
+      this.selectScope(this.scopeId)
       localStorage.setItem(USER_KEY, JSON.stringify(this.user))
+    },
+    selectScope(id) {
+      const scope = selectAuthorizedScope(this.user?.scopes, id)
+      const previous = this.scopeId
+      this.scopeId = scope ? String(scope.id) : ''
+      if (previous !== this.scopeId) useEnvStore().setTestEnv(null)
+      if (this.user) this.user.scope_permission = scope?.permission || ''
+      if (scope) localStorage.setItem('wms_scope_id', this.scopeId)
+      else localStorage.removeItem('wms_scope_id')
     },
     async login(username, password) {
       const res = await authApi.login(username, password)
@@ -42,11 +55,16 @@ export const useAuthStore = defineStore('auth', {
     },
 
     logout() {
+      useEnvStore().setTestEnv(null)
       this.token = ''
       this.user = null
+      this.scopeId = ''
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem(USER_KEY)
       localStorage.removeItem(LAST_ACTIVE_KEY)
+      localStorage.removeItem('wms_scope_id')
+      localStorage.removeItem('test_env_config_id')
+      localStorage.removeItem('test_env_name')
     },
 
     updateActive() {

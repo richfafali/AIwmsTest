@@ -1,0 +1,8 @@
+PyYAML 6.0.3: workflow and 4 Compose files parsed (static only).
+Python 3.11.2
+v22.24.0
+npm 10.9.9
+Docker daemon unavailable; Compose plugin unavailable (config exit 125).
+Sandbox UID 0 cannot setuid/chown; non-root execution unverified.
+nginx 1.22.1-9+deb12u9: downloaded to /tmp, signed Debian index and package SHA256 verified before execution.
+No production or external business tasks; no push, PR or merge attempted in this round.

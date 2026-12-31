@@ -1,11 +1,12 @@
 """缺陷 ORM 模型"""
 from sqlalchemy import Column, BigInteger, Integer, String, Text, DateTime, func
 from ..database import Base
+from .scope import ScopedResource
 
 PK = BigInteger().with_variant(Integer, "sqlite")
 
 
-class Defect(Base):
+class Defect(ScopedResource, Base):
     __tablename__ = "defects"
 
     id = Column(PK, primary_key=True, autoincrement=True)

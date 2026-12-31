@@ -61,7 +61,7 @@ with patch("app.main.init_and_seed") as init, patch("app.main.start_scheduler") 
         for path in ("/docs", "/redoc", "/openapi.json"):
             assert client.get(path).status_code == 404
         for origin, allowed in (("https://app.example.test", True), ("https://untrusted.example.test", False)):
-            response = client.options("/api/health", headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
+            response = client.options("/api/health", headers={"Origin": origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "Authorization,X-Scope-ID"})
             assert (response.headers.get("access-control-allow-origin") == origin) == allowed
         init.assert_not_called()
         scheduler.assert_not_called()

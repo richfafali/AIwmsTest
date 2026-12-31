@@ -7,8 +7,9 @@ from ..schemas.test_plan import TestPlanCreate, TestPlanUpdate
 
 
 def _next_no(db: Session) -> str:
-    last = db.query(TestPlan).order_by(TestPlan.id.desc()).first()
-    seq = (last.id + 1) if last else 1
+    # Identifier allocation is global; only a scalar sequence value is read.
+    from sqlalchemy import select, func
+    seq = (db.connection().scalar(select(func.max(TestPlan.id))) or 0) + 1
     return f"PL-2026-{seq:04d}"
 
 

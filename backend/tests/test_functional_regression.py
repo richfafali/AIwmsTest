@@ -24,8 +24,11 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 Base.metadata.create_all(engine)  # Explicit fixture DDL on a new temporary test database only.
 password = secrets.token_urlsafe(32)
+from app.models.scope import Scope, ScopeMembership
 with SessionLocal() as db:
+    db.add(Scope(id=1, name="synthetic-scope"))
     user = create_user(db, "synthetic-user", password, "synthetic-user", role="tester")
+    db.add(ScopeMembership(user_id=user.id, scope_id=1, permission="write"))
     from app.core.access import ResourceGrant
     # Explicit whole-collection grants on this fresh, single-user fixture only.
     paths = {
@@ -39,6 +42,7 @@ with SessionLocal() as db:
             db.add(ResourceGrant(user_id=user.id, method=method, path="/api" + path))
     db.commit()
 with TestClient(app) as client:
+    client.headers["X-Scope-ID"] = "1"
     def data(response):
         assert response.status_code == 200, (response.status_code, response.text)
         body = response.json()
@@ -90,6 +94,7 @@ with TestClient(app) as client:
     from app.core.security import create_token
     with SessionLocal() as db:
         viewer = create_user(db, "synthetic-viewer", password, role="viewer")
+        db.add(ScopeMembership(user_id=viewer.id, scope_id=1, permission="read"))
         viewer_token = create_token(viewer.id, viewer.username)
         for path in ("/api/reports/plan/1", "/api/reports/plan/1/export"):
             db.add(ResourceGrant(user_id=viewer.id, method="GET", path=path))

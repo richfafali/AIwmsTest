@@ -1,11 +1,12 @@
 """数据库配置 ORM 模型（一个环境配置可挂多条数据库配置）"""
 from sqlalchemy import Column, BigInteger, Integer, String, Text, DateTime, func
 from ..database import Base
+from .scope import ScopedResource
 from .test_case import PK
 from ..core.password_storage import StoredPassword
 
 
-class EnvDbConfig(Base):
+class EnvDbConfig(ScopedResource, Base):
     __tablename__ = "env_db_configs"
 
     id = Column(PK, primary_key=True, autoincrement=True)

@@ -1,0 +1,35 @@
+# Combine with the database and application files. No direct application port.
+services:
+  backend:
+    networks: [database, ingress]
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:?Set a reviewed Node 22.24 image digest}
+        NGINX_IMAGE: ${NGINX_IMAGE:?Set a reviewed nginx image digest}
+    user: '10001:10001'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    ports:
+      - '${TLS_BIND_ADDRESS:?Set the approved ingress interface}:${HTTP_PORT:-80}:8080'
+      - '${TLS_BIND_ADDRESS:?Set the approved ingress interface}:${HTTPS_PORT:-443}:8443'
+    volumes:
+      - ${TLS_NGINX_CONFIG_FILE:?Set the rendered nginx configuration path}:/etc/nginx/nginx.conf:ro
+    secrets: [tls_certificate, tls_private_key]
+    networks: [ingress]
+    depends_on:
+      backend:
+        condition: service_healthy
+secrets:
+  tls_certificate:
+    file: ${TLS_CERTIFICATE_FILE:?Set the certificate chain file}
+  tls_private_key:
+    file: ${TLS_PRIVATE_KEY_FILE:?Set the protected certificate key file}
+networks:
+  ingress:
+    internal: true

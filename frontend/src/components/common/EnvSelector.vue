@@ -1,5 +1,5 @@
 <template>
-  <div class="env-selector-wrap">
+  <div v-if="can('GET', '/api/env-configs')" class="env-selector-wrap">
     <span class="env-indicator" :class="{ on: !!selectedId }" :title="`${envStore.envType} 环境`"></span>
     <el-select
       v-model="selectedId"
@@ -23,13 +23,22 @@
 import { ref, watch, onMounted } from 'vue'
 import { envConfigApi } from '../../api/envConfig'
 import { useEnvStore } from '../../stores/env'
+import { useAuthStore } from '../../stores/auth'
+import { useAccess } from '../../security/useAccess'
 
 const envStore = useEnvStore()
+const auth = useAuthStore()
+const can = useAccess()
 const options = ref([])
 const selectedId = ref(envStore.envConfigId)
 const loading = ref(false)
 
 const loadOptions = async () => {
+  if (!can('GET', '/api/env-configs')) {
+    options.value = []
+    return
+  }
+  const requestedScope = auth.scopeId
   loading.value = true
   try {
     const res = await envConfigApi.list({
@@ -37,6 +46,7 @@ const loadOptions = async () => {
       env_type: envStore.envType,
       status: '启用',
     })
+    if (requestedScope !== auth.scopeId) return
     options.value = res.data?.items || []
     // 当前选中项不在新列表时，自动回退到第一个可用环境
     const matched = options.value.find((o) => o.id === selectedId.value)
@@ -45,6 +55,8 @@ const loadOptions = async () => {
       selectedId.value = first ? first.id : null
       envStore.setTestEnv(first)
     }
+  } catch {
+    options.value = []
   } finally {
     loading.value = false
   }

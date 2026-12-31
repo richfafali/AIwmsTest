@@ -1,6 +1,6 @@
 # 版本化 schema 与桥接回退（隔离 SQLite 已测，MySQL 待验收）
 
-本说明不是生产执行授权。全路由授权、可信审计、MySQL 最小权限、备份恢复和部署仍未完成，
+本说明不是生产执行授权。全部模块的范围授权、完整审计覆盖、MySQL 最小权限、备份恢复和容器部署仍未完成，
 不能将本分支作为完整安全发布包。运行账号只做 CRUD/版本读取，不获得 DDL；迁移连接不得挂载进应用。
 生产域名、网络、账号授权、真实数据和密钥操作必须另获批准。
 
@@ -9,7 +9,9 @@
 - `0001_baseline` 冻结 25 张模型表（包括列、索引和约束），不引用后续应用模型，不写演示数据或用户。
 - `0002_password_storage` 扩容两类数据库密码列到 TEXT，增加敏感变量及密码的加密撤回日志表。
 - `0003_access_boundary` 新增 is_active/auth_version 和空 resource_grants；不修改 role、不创建授权，具体限制见 access-boundary.md。
-- 生产启动仅读取 `alembic_version`，必须恰有一行且为 `0003_access_boundary`。
+- `0004_trusted_audit` 新增白名单审计表（含可空 scope_id），不导入旧自由文本日志。
+- `0005_resource_scopes` 新增空 scopes/scope_memberships；11 张业务表增加可空 scope_id 和索引。旧记录保持 NULL，旧用户不获得成员资格；NULL 不表示全局。
+- 生产启动仅读取 `alembic_version`，必须恰有一行且为 `0005_resource_scopes`。
   连接错误、缺版本或落后版本在任何 seed/调度前拒绝；不会自动 stamp/upgrade。
 - 操作脚本只使用 `MIGRATION_DB_URL` 或 `MIGRATION_DB_URL_FILE`，不读取应用连接作为回退。
   二者双源冲突拒绝；挂载规则同启动配置。推荐只读秘密挂载，不在命令行参数或仓库中写连接串。
@@ -83,3 +85,20 @@ MySQL 验收需可运行的隔离实例，检查 CRUD 允许、DDL/GRANT/跨库/
 `mysqldump` 将备份在内存中恢复到独立空库，核对版本、表清单、关联、密文可读性和撤回日志，
 最后验证原库数据撤回。脚本不读取应用连接串，不上传备份；任务结束后服务销毁。
 以对应提交的绿色任务和日志为准。此项不验证生产授权、业务审计表、网络隔离或生产灾备。
+
+## 0004/0005 的权限与回滚边界
+
+运行账号需要 scopes、scope_memberships、resource_grants、users 的 SELECT；启用业务表按必要 CRUD，
+audit_events 仅 SELECT/INSERT；alembic_version 仅 SELECT。不要使用库级 ALL 或 CRUD 后再试图靠
+表级 REVOKE 撤回继承权限：MySQL 授权是叠加的，应从无权限账号逐表授予。迁移及日志保留清理身份单独保管。
+scripts/mysql_acceptance.py 已增加 audit INSERT/SELECT 成功及 UPDATE/DELETE 拒绝检查，尚未在 Actions 运行。
+
+新 scope/成员表不写入任何记录，旧资源全部未映射，因此不能把 upgrade 成功当作业务可用。
+现有用户、scope、报告与资源的映射须负责人批准；当前没有可直接对真实库运行的批准映射工具。
+后续映射必须校验父子链、批量引用、审计归属并先离线预览，不得仅按可变 owner/creator 文本自动回填。
+
+新增请求必须同时具备当前成员资格（read/write）、显式 method/path grant 和角色资格。
+前端通过 /auth/me 选择既有范围并发送 X-Scope-ID；只读成员不能写入。
+0004/0005 自动 downgrade 均拒绝删除审计、映射或字段；兼容发布必须理解 scope 过滤及 head 0005。
+禁止为了回到 0003 应用而手改 alembic_version 或删除 scope 约束。保留扩容列、所有读取密钥及审计；
+必要时使用已验证备份和经批准的停写窗口。当前仅合成 SQLite 恢复通过，MySQL 和生产恢复未验证。

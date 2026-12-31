@@ -1,11 +1,12 @@
 """测试计划 ORM 模型"""
 from sqlalchemy import Column, BigInteger, Integer, String, Date, DateTime, UniqueConstraint, func
 from ..database import Base
+from .scope import ScopedResource
 
 PK = BigInteger().with_variant(Integer, "sqlite")
 
 
-class TestPlan(Base):
+class TestPlan(ScopedResource, Base):
     __tablename__ = "test_plans"
 
     id = Column(PK, primary_key=True, autoincrement=True)
@@ -21,7 +22,7 @@ class TestPlan(Base):
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
-class TestPlanCase(Base):
+class TestPlanCase(ScopedResource, Base):
     __tablename__ = "test_plan_cases"
     __table_args__ = (UniqueConstraint("plan_id", "case_id", name="uk_plan_case"),)
 

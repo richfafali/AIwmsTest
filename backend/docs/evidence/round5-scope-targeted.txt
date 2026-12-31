@@ -1,0 +1,6 @@
+test_roles_collections_parent_batch_reports_and_membership_revocation (test_resource_scopes.ResourceScopeTests.test_roles_collections_parent_batch_reports_and_membership_revocation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.112s
+
+OK

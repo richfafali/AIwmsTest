@@ -1,10 +1,11 @@
 """环境变量配置 ORM 模型"""
 from sqlalchemy import Column, BigInteger, Integer, String, Text, DateTime, func
 from ..database import Base
+from .scope import ScopedResource
 from .test_case import PK
 
 
-class EnvVariable(Base):
+class EnvVariable(ScopedResource, Base):
     __tablename__ = "env_variables"
 
     id = Column(PK, primary_key=True, autoincrement=True)

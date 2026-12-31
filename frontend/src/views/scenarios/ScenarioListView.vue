@@ -4,7 +4,7 @@
       <h2>业务场景库</h2>
       <div class="page-header-right">
         <EnvSelector />
-        <el-button type="primary" :icon="Plus" @click="$router.push('/scenarios/new')">新建场景</el-button>
+        <el-button v-if="can('POST', '/api/scenarios')" type="primary" :icon="Plus" @click="$router.push('/scenarios/new')">新建场景</el-button>
       </div>
     </div>
 
@@ -42,9 +42,9 @@
         <el-table-column prop="creator" label="创建人" width="90" align="center" />
         <el-table-column label="操作" width="220" align="center" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="handlePreview(row)">预览用例</el-button>
-            <el-button size="small" @click="$router.push(`/scenarios/${row.id}/edit`)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+            <el-button v-if="can('GET', `/api/scenarios/${row.id}/preview-cases`)" size="small" @click="handlePreview(row)">预览用例</el-button>
+            <el-button v-if="can('PUT', `/api/scenarios/${row.id}`) && can('GET', `/api/scenarios/${row.id}`)" size="small" @click="$router.push(`/scenarios/${row.id}/edit`)">编辑</el-button>
+            <el-button v-if="can('DELETE', `/api/scenarios/${row.id}`)" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -69,6 +69,8 @@
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, computed, onMounted } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'

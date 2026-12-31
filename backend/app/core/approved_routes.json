@@ -1,0 +1,210 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/test-cases"
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-cases"
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-cases/export"
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-cases/{case_id}"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/test-cases/{case_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/test-cases/{case_id}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-cases/import"
+  },
+  {
+    "method": "GET",
+    "path": "/api/scenarios"
+  },
+  {
+    "method": "POST",
+    "path": "/api/scenarios"
+  },
+  {
+    "method": "GET",
+    "path": "/api/scenarios/{scenario_id}"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/scenarios/{scenario_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/scenarios/{scenario_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/scenarios/{scenario_id}/preview-cases"
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-plans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-plans"
+  },
+  {
+    "method": "GET",
+    "path": "/api/test-plans/{plan_id}"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/test-plans/{plan_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/test-plans/{plan_id}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-plans/{plan_id}/cases"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/test-plans/{plan_id}/cases/{case_id}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/test-plans/{plan_id}/start"
+  },
+  {
+    "method": "GET",
+    "path": "/api/executions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/executions/{exe_id}"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/executions/{exe_id}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/executions/batch-update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/executions/{exe_id}/defects"
+  },
+  {
+    "method": "GET",
+    "path": "/api/defects"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/defects/{defect_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/plan/{plan_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/plan/{plan_id}/export"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/overview"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/execution-progress"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/pass-rate-trend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/module-coverage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/defect-trend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/priority-distribution"
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/{env_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/env-configs/{env_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs/{env_config_id}/variables"
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/{env_config_id}/variables"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/variables/{var_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/env-configs/variables/{var_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs/{env_config_id}/db-configs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/{env_config_id}/db-configs"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/db-configs/{db_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/env-configs/db-configs/{db_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/audit-events"
+  },
+  {
+    "method": "GET",
+    "path": "/api/env-configs/metadata"
+  },
+  {
+    "method": "POST",
+    "path": "/api/env-configs/metadata"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/env-configs/{env_id}/metadata"
+  }
+]

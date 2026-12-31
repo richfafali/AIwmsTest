@@ -1,0 +1,44 @@
+
+> wms-smart-testing-platform@1.0.0 test:security
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: unknown, ungranted and quarantined pages are hidden
+ok 1 - unknown, ungranted and quarantined pages are hidden
+  ---
+  duration_ms: 1.043399
+  type: 'test'
+  ...
+# Subtest: report scope and export grants are independent and exact
+ok 2 - report scope and export grants are independent and exact
+  ---
+  duration_ms: 0.208267
+  type: 'test'
+  ...
+# Subtest: case view, create and edit each require their own capability
+ok 3 - case view, create and edit each require their own capability
+  ---
+  duration_ms: 0.648787
+  type: 'test'
+  ...
+# Subtest: metadata and audit respect the role ceiling even with stale capabilities
+ok 4 - metadata and audit respect the role ceiling even with stale capabilities
+  ---
+  duration_ms: 0.180816
+  type: 'test'
+  ...
+# Subtest: scope selection only uses current memberships and read scope hides mutations
+ok 5 - scope selection only uses current memberships and read scope hides mutations
+  ---
+  duration_ms: 0.185402
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45.364065

@@ -22,6 +22,8 @@ def export_plan_report(plan_id: int, db: Session = Depends(get_db)):
     if not report:
         return fail("计划不存在", 404)
     buf = report_service.export_report_xlsx(db, plan_id)
+    # Commit the server-generated export audit before releasing any bytes.
+    db.commit()
     headers = {"Content-Disposition": f'attachment; filename="report_plan_{plan_id}.xlsx"'}
     return Response(
         content=buf.getvalue(),

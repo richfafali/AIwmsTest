@@ -1,11 +1,12 @@
 """测试执行记录 ORM 模型"""
 from sqlalchemy import Column, BigInteger, Integer, String, Text, DateTime, func
 from ..database import Base
+from .scope import ScopedResource
 
 PK = BigInteger().with_variant(Integer, "sqlite")
 
 
-class TestExecution(Base):
+class TestExecution(ScopedResource, Base):
     __tablename__ = "test_executions"
 
     id = Column(PK, primary_key=True, autoincrement=True)

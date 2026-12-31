@@ -44,6 +44,7 @@ def export_cases(
     content, filename, media_type = import_export_service.export_cases(
         db, format, wms_module, priority, status, keyword
     )
+    db.commit()  # Audit must be durable before the generated file is returned.
     headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
     return Response(content=content, media_type=media_type, headers=headers)
 

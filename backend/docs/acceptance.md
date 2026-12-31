@@ -1,54 +1,61 @@
-# 安全基线整改中间交付：验收未完成
+# 安全整改第 5 轮：局部进展，全量验收未完成
 
-工作项 `issue-1798676596742920878`；基线 main `c82fb46`；分支
-`feature/requirement-1-20261231-0023`。本报告不是发布批准，不得合入或部署生产。
+工作项 issue-1798676596742920878；基线 main c82fb46；分支 feature/requirement-1-20261231-0023。
+保留本地 40d4caa、2551d44，未 reset/clean。最新远端 main 未变；为历史核对先检查 shallow=true，
+已执行 fetch --unshallow origin，随后确认两个提交仍为祖先。未推送、创建 PR、合并或操作生产。
 
-## 当前实现与本地证据
+本轮补充：启用模块 SQL scope 过滤/父子校验/混合批量拒绝；范围与角色前端同步；
+负责人独立元数据 DTO；事务内可信审计；52 项显式启用动作/158 项全入口清单；TLS 模板及本机合成验收。
+迁移 head=0005_resource_scopes，旧角色、授权和业务 scope 映射均不自动改变。完整边界见 access-boundary.md。
 
-保留交接全部改动，包含 security.yml、mysql_acceptance.py 和迁移文档；
-本轮新增默认拒绝请求边界、四角色资格判断、精确 path 授权、is_active/auth_version，
-关闭公共注册、隔离无可信主体的外部/后台执行和旧日志接口；增加前端能力导航与报告入口，
-移除默认账号提示，提供非 root 应用模板。没有读取真实用户、回填角色/授权或操作真实数据库。
+## 本轮真实证据
 
-本地 Linux/Python 3.11 的哈希锁依赖目录运行以下检查：
+所有 DB/账号/密钥/数据均为合成或临时 SQLite；业务测试子进程阻断 socket，TLS 仅 loopback stub。
+复用交接 /tmp/aiwms-round3-locked 和既有 node_modules，不声称本轮洁净重装依赖。
+代码提交 SHA 及逐项追踪以工作区根 implementation.md 为准；本表证据对应本轮最终本地代码。
 
-| 检查 | 实际结果 | 证据（evidence/ 下） |
+| 命令/检查 | 实际结果 | evidence/ 文件及限制 |
 | --- | --- | --- |
-| `PYTHONPATH=/tmp/aiwms-round3-locked:backend python3 -m unittest discover -s backend/tests -v` | 39 项通过，退出 0 | round4-backend-tests.txt |
-| `npm run test:security`（frontend） | 3 项通过，退出 0 | round4-frontend-tests.txt |
-| `npm run build`（frontend） | 通过，退出 0；保留 chunk/动态导入警告 | round4-frontend-build.txt |
-| `scripts/check_secrets.py`（现有 detect-secrets 工具环境） | 当前树 0 候选，退出 0；不含历史及所有生成物 | round4-secrets.txt |
-| `python3 -m compileall -q backend/app backend/tests scripts` | 退出 0 | 本轮命令记录 |
-| `git diff --check` | 退出 0 | 本轮命令记录 |
-| PyYAML 解析工作流与三个 Compose | 通过；不是 Docker/Actions 执行 | 本轮命令记录 |
+| PYTHONPATH=/tmp/aiwms-round3-locked:backend python3 -m unittest discover -s backend/tests -v | 45 项 OK，退出 0 | round5-backend-tests.txt；SQLite 不代 MySQL |
+| npm run test:security | 5 项通过，退出 0 | round5-frontend-tests.txt；非浏览器 E2E |
+| npm run build | 退出 0 | round5-frontend-build.txt；保留 chunk/动态导入警告 |
+| tls_acceptance.py --tls-only + 临时 nginx | 退出 0，TLS/入口正反例通过；UID 未验证 | round5-tls-tests.txt，tls-deployment.md |
+| check_secrets.py（既有 detect-secrets 环境） | 0 候选，退出 0 | round5-secrets.txt；当前源码树，排除 dist/历史 |
+| pip_audit --path /tmp/aiwms-round3-locked | 无已知公告，退出 0 | round5-python-audit.json；非全部维护/EOL 核对 |
+| npm audit --audit-level=moderate --json | 退出 0 | round5-npm-audit.json；同上 |
+| compileall、git diff --check | 退出 0 | 本地语法/空白自查，不是独立评审 |
+| PyYAML 6.0.3 解析工作流及 4 个 Compose | 通过 | round5-environment.txt；不等于引擎验收 |
+| Docker Compose config（合成参数） | 125，缺 Compose 插件 | round5-compose.txt；没有 build/up |
+| docker daemon、setuid/chown | 不可用/权限不足 | 非 root 容器及 MySQL 未运行，不计通过 |
 
-`round4-backend-attempt1.txt` 保留本轮中间失败记录（当时一个功能测试漏配合成资源授权，
-且导入 TestCase 类导致重复收集）；已修正夹具、按模块导入，并保留完整功能断言。
-新增权限测试覆盖有效 OpenAPI 的 154 个 method/path 条目中所有非公开认证路径的匿名拒绝，
-以及四角色典型允许/拒绝、未授权 ID、导入导出、停用、令牌过期/篡改、角色/授权撤回和会话版本。
-真实报告查看和下载包含 viewer 允许路径，后台隔离不计为后台业务验收通过。
+round5-backend-attempt1.txt 保留本轮初次失败：延迟 include 路由只暴露相对 path，导致审计动作解析拒绝；
+以及新增表后测试计数未更新。已用有效 OpenAPI 模板解析并修正 schema 计数，未削弱业务断言。
+后续 scope 夹具只为新建合成库显式创建成员，并保留原角色/功能断言。round5-scope-attempt1.txt、
+round5-scope-targeted.txt 是过程记录；最终准据为 round5-backend-tests.txt。
 
-## 逐项判定与未完成原因
+## 逐项判定
 
-| 项目 | 状态 | 剩余工作 |
+| ID | 状态 | 仍未完成/未验证及下一步 |
 | --- | --- | --- |
-| P0-01 | 局部通过 | 真实历史秘密/构建产物/日志的完整清点和生产出站配置仍缺 |
-| P0-02 | 合成 SQLite 通过，真实/MySQL 待验收 | 保留认证加密、旧读桥接、列扩展、分批重包/轮换/撤回；真实密钥/数据/备份操作未授权未执行 |
-| P0-03 | SQLite 配置/版本迁移通过，MySQL 待验收 | 新 head 为 0003，生产不自动 DDL/seed；MySQL 证据以实际 Actions 为准 |
-| P0-04 | 未完成 | MySQL 权限/恢复脚本存在，需实际运行；完整账号/内网正反例和审计只追加权限仍缺 |
-| P0-05 | 部分通过 | CORS/文档关闭通过；HTTPS/代理/TLS 模板和实测未完成，非 root 模板未运行 |
-| P1-01 | 局部通过 | 锁文件和历史公告扫描保留；全部维护/EOL、工具及镜像依赖锁定与核对仍缺 |
-| P1-02 | 未完成 | access-boundary.md 明确 exact-path 临时授权不替代 scope SQL 过滤/父子批量校验；负责人环境允许路径、用户管理和全部按钮仍缺 |
-| P1-03 | 部分通过 | 请求停用/角色/授权/版本实时检查通过；持久后台主体、逐步重授权、账号管理 API 尚缺，任务隔离 |
-| P1-04 | 未完成 | 错误边界/trace 已测；成功响应、所有自由日志、报告及快照的全路径秘密/PII 脱敏仍缺 |
-| P1-05 | 未完成 | 旧客户端日志不能写/删，但独立可信审计存储、同事务关键操作审计和限权查询仍缺 |
-| P2-CI | 未远端运行 | 推送被 GitHub 拒绝：OAuth 缺 workflow scope，实际 runs=[]；无分支保护变更 |
-| P2-功能/恢复 | 部分通过 | 登录/用例/手工执行/报告/Excel/合成密文及 SQLite 恢复通过；调度、后台取消、浏览器 E2E、全部外部 stub 和 MySQL 实测仍缺 |
-| 独立评审 | 未完成 | 自查不是非实现者评审；需独立评审及问题关闭记录 |
-| PR | 未创建 | OAuth 缺 workflow scope 导致分支未发布；不删除工作流绕过，不伪造 PR 链接 |
-| 生产事项 | 未执行 | 真实轮换、线上网络/授权、生产恢复和上线均需另获授权 |
+| P0-01 | 局部通过 | 当前源码扫描通过；历史/全部构建产物/日志清点与真实轮换未完成，真实轮换另批 |
+| P0-02 | 合成 SQLite 通过 | 保留旧读/认证加密/迁移轮换撤回测试；真实数据/旧密钥/备份未提供，MySQL 未运行 |
+| P0-03 | 合成 SQLite 通过 | 0004/0005 空表、NULL 映射、重试/漂移和禁止破坏性回退测试通过；MySQL DDL 待 CI |
+| P0-04 | 未验证 | MySQL 脚本新增审计 SELECT/INSERT 成功、UPDATE/DELETE 拒绝及恢复检查，未实际运行；完整应用账号/内网正反例仍缺 |
+| P0-05 | 局部通过 | 本机 TLS、伪造头、Host/SNI、文档和 CORS 正反例通过；应用镜像/容器 UID/挂载/内网未验收 |
+| P1-01 | 局部通过 | 两端公告审计无已知发现；所有传递依赖/工具/镜像维护与 EOL、摘要核对未闭环 |
+| P1-02 | 部分实现，未全量通过 | 启用模块 SQL 范围与父子/批量已测，元数据与主要按钮同步；用户/授权管理、批准映射工具、全部隔离模块仍缺，尚非逐路由四角色允许矩阵 |
+| P1-03 | 局部通过 | 停用/过期/篡改/版本和成员撤回、禁用 scope 通过；后台可信主体/逐步骤重授权、账号管理流程未完成 |
+| P1-04 | 未完成 | 错误边界/trace 与新审计/元数据白名单通过；成功响应、快照、报告、Excel、历史自由日志的全路径秘密/PII 脱敏仍缺 |
+| P1-05 | 部分实现 | 同事务审计/写入失败业务回滚/导出/登录/范围查询已测；系统登录审计入口、拒绝/失败业务/离线/后台覆盖、保留和真实 DB 不可篡改仍缺 |
+| P2-CI | 未远端验证 | 新增 TLS job、保留 MySQL 与原检查；未经新的推送批准，不触发 Actions |
+| P2-功能/恢复 | 局部通过 | 原登录/用例/手工执行/报告/Excel 回归保留；后台取消/调度重启、所有外部 stub、浏览器 E2E、MySQL 恢复未验证 |
+| 独立评审/PR | 未完成 | 自查不代独立评审；无可审阅远端 PR，不虚构链接 |
+| 生产事项 | 未执行 | 真实密钥、线上网络/用户授权、真实恢复和上线均须另批 |
 
-本轮代码提交为 `40d4caa`；交付操作证据见 evidence/round4-delivery.txt。
-根目录 implementation.md 为最新交付记录。后续远端运行编号、提交 SHA 和 PR 链接
-在交付记录中如实填写；不得将本地 SQLite 成功或 YAML 可解析替代 MySQL/部署验收。
-完整范围权限、可信审计、全路径脱敏等是明确未完成实现，不能以待人工审批代替修复。
+旧报告的“OAuth 缺 workflow scope”仅为历史。用户已确认当前凭证有 workflow/push 权限、Actions 已启用；
+本轮遵守上一轮推送审批超时后的禁止重试，不验证或绕过凭证，不推送。凭证不再被作为当前失败理由。
+未完成的工程项不能用人工批准或 SQLite/TLS 局部成功替代。当前不满足 pass，仍禁止发布。
+
+后续由实施负责人完成上述代码缺口；业务/系统负责人批准真实角色/范围映射；运维/安全负责人批准生产项；
+独立评审人另行审阅，不虚构身份或签字。推进顺序：完成本地缺口与隔离回归→独立评审→另获推送批准→
+只推整改分支→据真实 Actions/MySQL run 记录验收→创建面向 main 的 PR，禁止直接合并。

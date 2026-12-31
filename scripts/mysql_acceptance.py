@@ -78,6 +78,7 @@ class MySQLAcceptance(unittest.TestCase):
         admin("""
             GRANT SELECT ON wmsci.alembic_version TO 'runtime'@'%';
             GRANT SELECT, INSERT, UPDATE, DELETE ON wmsci.env_db_configs TO 'runtime'@'%';
+            GRANT SELECT, INSERT ON wmsci.audit_events TO 'runtime'@'%';
         """)
         runtime = self.database('runtime', runtime_key, 'wmsci')
         require_schema_head(runtime)
@@ -86,12 +87,16 @@ class MySQLAcceptance(unittest.TestCase):
             connection.execute(text("UPDATE env_db_configs SET name='changed' WHERE id=2"))
             self.assertEqual(connection.scalar(text('SELECT name FROM env_db_configs WHERE id=2')), 'changed')
             self.assertEqual(connection.execute(text('DELETE FROM env_db_configs WHERE id=2')).rowcount, 1)
+            connection.execute(text("INSERT INTO audit_events (action,result,trace_id) VALUES ('ci.permission','success','synthetic')"))
+            self.assertEqual(connection.scalar(text('SELECT COUNT(*) FROM audit_events')), 1)
         with runtime.connect() as connection:
             for statement in (
                 'CREATE TABLE forbidden (id INT)',
                 "GRANT SELECT ON wmsci.* TO 'runtime'@'%'",
                 'UPDATE password_rewrap_journal SET row_id=0 WHERE FALSE',
                 'UPDATE alembic_version SET version_num=NULL WHERE FALSE',
+                'UPDATE audit_events SET result=\'forged\' WHERE FALSE',
+                'DELETE FROM audit_events WHERE FALSE',
             ):
                 with self.assertRaises(DBAPIError) as denied:
                     connection.execute(text(statement))
@@ -116,6 +121,7 @@ class MySQLAcceptance(unittest.TestCase):
             for value in row:
                 self.assertTrue(cipher.decrypt(value) == marker)
             self.assertEqual(connection.scalar(text('SELECT COUNT(*) FROM password_rewrap_journal')), 2)
+            self.assertEqual(connection.scalar(text('SELECT COUNT(*) FROM audit_events')), 1)
         with source.begin() as connection:
             for table in tables:
                 result = rollback_batch(connection, cipher, 'ci', table_name=table, dry_run=False)

@@ -12,6 +12,8 @@ const routes = [
     redirect: '/access',
     children: [
       { path: 'access', name: 'Access', component: () => import('../views/auth/AccessView.vue'), meta: { title: '我的访问权限' } },
+      { path: 'settings/env-metadata', name: 'EnvMetadata', component: () => import('../views/settings/EnvMetadataView.vue'), meta: { title: '环境信息' } },
+      { path: 'settings/audit', name: 'Audit', component: () => import('../views/settings/AuditView.vue'), meta: { title: '安全审计' } },
       { path: 'dashboard', name: 'Dashboard', component: () => import('../views/dashboard/DashboardView.vue'), meta: { title: '数据看板', icon: 'Odometer' } },
       { path: 'workbench', name: 'Workbench', component: () => import('../views/workbench/WorkbenchView.vue'), meta: { title: 'WMS工作台', icon: 'Monitor' } },
       { path: 'srm-workbench', name: 'SrmWorkbench', component: () => import('../views/srm/SrmWorkbenchView.vue'), meta: { title: 'SRM工作台', icon: 'Connection' } },

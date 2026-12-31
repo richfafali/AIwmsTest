@@ -26,18 +26,45 @@ from app.crud.user import create_user
 from app.models.user import User
 from fastapi.testclient import TestClient
 Base.metadata.create_all(engine)
+from app.models.scope import Scope, ScopeMembership
+with SessionLocal() as fixture_db:
+    fixture_db.add(Scope(id=1, name="synthetic-scope"))
+    fixture_db.commit()
+for role in ("admin", "test_lead", "tester", "viewer", "unknown"):
+    assert not role_allows(role, "GET", "/api/test-cases/unreviewed/action")
+    assert not role_allows(role, "PATCH", "/api/test-cases/1")
+# The checked-in action inventory must match every effective operation. New
+# routes need an explicit reviewed entry even while they remain quarantined.
+import json
+from pathlib import Path
+inventory = json.loads(Path("docs/access-matrix.json").read_text())
+actual = {(method.upper(), path) for path, operations in app.openapi()["paths"].items()
+          for method in operations if method.upper() in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}}
+assert actual == {(row["method"], row["path"]) for row in inventory}
+for row in inventory:
+    path = re.sub(r"\{[^}]+\}", "1", row["path"])
+    assert row["eligible_roles"] == sorted(role for role in ("admin", "test_lead", "tester", "viewer")
+                                         if role_allows(role, row["method"], path))
+from fastapi import Depends
+from app.core.access import authorize_request
+@app.get("/api/test-cases/unreviewed/action", dependencies=[Depends(authorize_request)])
+def unreviewed():
+    raise AssertionError("undeclared action executed")
 password = secrets.token_urlsafe(32)
 with SessionLocal() as db:
     ids = {}
     for role in ("admin", "test_lead", "tester", "viewer", "unknown"):
         user = create_user(db, "fixture-" + role, password, role=role)
         ids[role] = user.id
+        db.add(ScopeMembership(user_id=user.id, scope_id=1, permission="write"))
         for method, path in (("GET", "/api/test-cases"), ("POST", "/api/test-cases"),
+                             ("GET", "/api/test-cases/unreviewed/action"),
                              ("GET", "/api/reports/plan/999"), ("GET", "/api/env-configs"),
                              ("POST", "/api/logs"), ("GET", "/api/api-tasks")):
             db.add(ResourceGrant(user_id=user.id, method=method, path=path))
     db.commit()
 with TestClient(app) as client:
+    client.headers["X-Scope-ID"] = "1"
     # FastAPI may defer included routes; enumerate the effective OpenAPI paths,
     # not app.routes (which can contain a lazy router instead of its children).
     declared = app.openapi()["paths"]
@@ -56,12 +83,14 @@ with TestClient(app) as client:
     for role, uid in ids.items():
         token = create_token(uid, "fixture-" + role)
         client.headers["Authorization"] = "Bearer " + token
+        assert client.get("/api/auth/me").status_code == (403 if role == "unknown" else 200)
         assert client.get("/api/test-cases").status_code == (200 if role in {"admin", "test_lead", "tester"} else 403), role
         assert client.post("/api/test-cases", json={}).status_code == (422 if role in {"admin", "test_lead", "tester"} else 403), role
         assert client.get("/api/env-configs").status_code == (200 if role == "admin" else 403), role
         assert client.get("/api/reports/plan/999").status_code == (403 if role == "unknown" else 404), role
         assert client.get("/api/reports/plan/998").status_code == 403  # cross-resource ID
         assert client.get("/api/api-tasks").status_code == 403
+        assert client.get("/api/test-cases/unreviewed/action").status_code == 403
         assert client.post("/api/logs", json={"message":"forged"}).status_code == 403
         # Collections, imports, exports and queries do not inherit item grants.
         assert client.get("/api/test-cases/export").status_code == 403

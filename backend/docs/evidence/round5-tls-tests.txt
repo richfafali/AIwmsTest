@@ -1,0 +1,2 @@
+PASS: TLS 1.2/1.3, canonical HTTP redirect, HSTS, unknown HTTP/HTTPS Host and SNI rejection, forwarded header stripping, static page and closed docs
+UNVERIFIED: non-root identity (--tls-only)

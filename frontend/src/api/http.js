@@ -17,6 +17,8 @@ http.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  const scopeId = localStorage.getItem('wms_scope_id')
+  if (scopeId) config.headers['X-Scope-ID'] = scopeId
   return config
 })
 

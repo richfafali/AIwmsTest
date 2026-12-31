@@ -22,6 +22,8 @@ from .api_runs import router as api_runs_router
 from .api_tasks import router as api_tasks_router
 from .stock import router as stock_router
 from .load_test import router as load_test_router
+from .audit_events import router as audit_router
+from .env_metadata import router as env_metadata_router
 
 api_router = APIRouter(dependencies=[Depends(authorize_request)])
 api_router.include_router(auth_router, prefix="/auth", tags=["认证"])
@@ -33,6 +35,7 @@ api_router.include_router(defects_router, prefix="/defects", tags=["缺陷"])
 api_router.include_router(reports_router, prefix="/reports", tags=["测试报告"])
 api_router.include_router(dashboard_router, prefix="/dashboard", tags=["数据看板"])
 api_router.include_router(env_configs_router, prefix="/env-configs", tags=["环境配置"])
+api_router.include_router(env_metadata_router, prefix="/env-configs", tags=["环境元数据"])
 api_router.include_router(env_variables_router, prefix="/env-configs", tags=["环境变量"])
 api_router.include_router(env_db_configs_router, prefix="/env-configs", tags=["数据库配置"])
 api_router.include_router(wms_router, prefix="/wms", tags=["WMS操作"])
@@ -45,3 +48,4 @@ api_router.include_router(api_runs_router, prefix="/api-runs", tags=["接口执�
 api_router.include_router(api_tasks_router, prefix="/api-tasks", tags=["自动化任务"])
 api_router.include_router(stock_router, prefix="/stocks", tags=["股票行情"])
 api_router.include_router(load_test_router, prefix="/load-test", tags=["接口压测"])
+api_router.include_router(audit_router, prefix="/audit-events", tags=["可信审计"])

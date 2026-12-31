@@ -1,7 +1,7 @@
 """Runtime migration gate. No DDL and no migration credentials."""
 from sqlalchemy import inspect, text
 
-SCHEMA_HEAD = "0003_access_boundary"
+SCHEMA_HEAD = "0005_resource_scopes"
 
 
 def require_schema_head(engine):

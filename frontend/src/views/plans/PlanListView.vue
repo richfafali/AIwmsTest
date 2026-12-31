@@ -4,7 +4,7 @@
       <h2>测试计划</h2>
       <div class="page-header-right">
         <EnvSelector />
-        <el-button type="primary" :icon="Plus" @click="showCreate = true">新建计划</el-button>
+        <el-button v-if="can('POST', '/api/test-plans')" type="primary" :icon="Plus" @click="showCreate = true">新建计划</el-button>
       </div>
     </div>
 
@@ -30,9 +30,9 @@
         <el-table-column prop="owner" label="负责人" width="90" align="center" />
         <el-table-column label="操作" width="240" align="center" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="$router.push(`/plans/${row.id}`)">详情</el-button>
-            <el-button size="small" type="success" @click="$router.push(`/executions/${row.id}`)">执行</el-button>
-            <el-button size="small" type="warning" @click="$router.push(`/reports/${row.id}`)">报告</el-button>
+            <el-button v-if="can('GET', `/api/test-plans/${row.id}`)" size="small" @click="$router.push(`/plans/${row.id}`)">详情</el-button>
+            <el-button v-if="can('GET', '/api/executions')" size="small" type="success" @click="$router.push(`/executions/${row.id}`)">执行</el-button>
+            <el-button v-if="can('GET', `/api/reports/plan/${row.id}`)" size="small" type="warning" @click="$router.push(`/reports/${row.id}`)">报告</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -89,13 +89,15 @@
       </el-form>
       <template #footer>
         <el-button @click="showCreate = false">取消</el-button>
-        <el-button type="primary" @click="handleCreate">创建</el-button>
+        <el-button v-if="can('POST', '/api/test-plans')" type="primary" @click="handleCreate">创建</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, onMounted } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'

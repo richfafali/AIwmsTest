@@ -3,7 +3,7 @@
     <div class="page-header">
       <h2>环境配置</h2>
       <div>
-        <el-button type="primary" :icon="Plus" @click="openDialog()">新增环境</el-button>
+        <el-button v-if="can('POST', '/api/env-configs')" type="primary" :icon="Plus" @click="openDialog()">新增环境</el-button>
       </div>
     </div>
 
@@ -57,6 +57,7 @@
         <template #default="{ row }">
           <el-switch
             :model-value="row.status === '启用'"
+            :disabled="!can('PUT', `/api/env-configs/${row.id}`)"
             @change="(val) => toggleStatus(row, val)"
             active-color="#13c2c2"
           />
@@ -66,10 +67,10 @@
       <el-table-column label="操作" width="300" align="center" fixed="right">
         <template #default="{ row }">
           <div class="op-cell">
-            <el-button size="small" link type="primary" :icon="Key" @click="openVarDrawer(row)">变量</el-button>
-            <el-button size="small" link type="primary" :icon="Coin" @click="openDbDialog(row)">数据库配置</el-button>
-            <el-button size="small" link type="primary" :icon="Edit" @click="openDialog(row)">编辑</el-button>
-            <el-dropdown trigger="hover" @command="(cmd) => handleMoreCommand(cmd, row)">
+            <el-button v-if="can('GET', `/api/env-configs/${row.id}/variables`)" size="small" link type="primary" :icon="Key" @click="openVarDrawer(row)">变量</el-button>
+            <el-button v-if="can('GET', `/api/env-configs/${row.id}/db-configs`)" size="small" link type="primary" :icon="Coin" @click="openDbDialog(row)">数据库配置</el-button>
+            <el-button v-if="can('PUT', `/api/env-configs/${row.id}`)" size="small" link type="primary" :icon="Edit" @click="openDialog(row)">编辑</el-button>
+            <el-dropdown v-if="can('DELETE', `/api/env-configs/${row.id}`)" trigger="hover" @command="(cmd) => handleMoreCommand(cmd, row)">
               <el-button size="small" link type="primary">更多<el-icon class="el-icon--right"><ArrowDown /></el-icon></el-button>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -155,7 +156,7 @@
           <el-input v-model="form.db_password" type="password" show-password placeholder="请显式填写配置" :disabled="form.db_type === 'sqlite'" />
         </el-form-item>
         <el-form-item label=" ">
-          <el-button :icon="Connection" :loading="testingConn" @click="handleTestConnection">测试连接</el-button>
+          <el-button v-if="can('POST', '/api/env-configs/test-connection')" :icon="Connection" :loading="testingConn" @click="handleTestConnection">测试连接</el-button>
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-switch v-model="form.status" active-value="启用" inactive-value="禁用" active-color="#13c2c2" />
@@ -166,7 +167,7 @@
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+        <el-button v-if="can(isEdit ? 'PUT' : 'POST', isEdit ? `/api/env-configs/${form.id}` : '/api/env-configs')" type="primary" :loading="saving" @click="handleSave">保存</el-button>
       </template>
     </el-dialog>
 
@@ -186,7 +187,7 @@
             <el-option label="业务" value="business" />
             <el-option label="自定义" value="custom" />
           </el-select>
-          <el-button type="primary" size="small" :icon="Plus" @click="openVarDialog()">新增变量</el-button>
+          <el-button v-if="can('POST', `/api/env-configs/${currentEnvRow?.id}/variables`)" type="primary" size="small" :icon="Plus" @click="openVarDialog()">新增变量</el-button>
         </div>
         <el-table :data="varTableData" border fit v-loading="varLoading" size="small" style="width: 100%">
           <el-table-column prop="var_key" label="变量名" min-width="130" show-overflow-tooltip />
@@ -209,8 +210,8 @@
           <el-table-column label="操作" width="130" align="center">
             <template #default="{ row }">
               <div class="var-op-cell">
-                <el-button size="small" link :icon="Edit" @click="openVarDialog(row)">编辑</el-button>
-                <el-button size="small" link type="danger" :icon="Delete" @click="handleDeleteVar(row)">删除</el-button>
+                <el-button v-if="can('PUT', `/api/env-configs/variables/${row.id}`)" size="small" link :icon="Edit" @click="openVarDialog(row)">编辑</el-button>
+                <el-button v-if="can('DELETE', `/api/env-configs/variables/${row.id}`)" size="small" link type="danger" :icon="Delete" @click="handleDeleteVar(row)">删除</el-button>
               </div>
             </template>
           </el-table-column>
@@ -261,7 +262,7 @@
         </el-form>
         <template #footer>
           <el-button @click="varDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="varSaving" @click="handleSaveVar">保存</el-button>
+          <el-button v-if="can(varIsEdit ? 'PUT' : 'POST', varIsEdit ? `/api/env-configs/variables/${varForm.id}` : `/api/env-configs/${currentEnvRow?.id}/variables`)" type="primary" :loading="varSaving" @click="handleSaveVar">保存</el-button>
         </template>
       </el-dialog>
     </el-drawer>
@@ -275,7 +276,7 @@
     >
       <div class="db-dialog">
         <div class="db-toolbar">
-          <el-button type="primary" size="small" :icon="Plus" @click="openDbFormDialog()">新增数据库配置</el-button>
+          <el-button v-if="can('POST', `/api/env-configs/${currentDbEnvRow?.id}/db-configs`)" type="primary" size="small" :icon="Plus" @click="openDbFormDialog()">新增数据库配置</el-button>
         </div>
         <el-table :data="dbTableData" border fit v-loading="dbLoading" size="small" style="width: 100%">
           <el-table-column prop="name" label="数据库名称" min-width="140" show-overflow-tooltip />
@@ -308,8 +309,8 @@
           <el-table-column label="操作" width="190" align="center" fixed="right">
             <template #default="{ row }">
               <div class="db-op-cell">
-                <el-button size="small" link type="primary" :icon="Edit" @click="openDbFormDialog(row)">编辑</el-button>
-                <el-button
+                <el-button v-if="can('PUT', `/api/env-configs/db-configs/${row.id}`)" size="small" link type="primary" :icon="Edit" @click="openDbFormDialog(row)">编辑</el-button>
+                <el-button v-if="can('POST', '/api/env-configs/db-configs/test-connection')"
                   size="small"
                   link
                   type="primary"
@@ -317,7 +318,7 @@
                   :loading="testingDbId === row.id"
                   @click="handleTestDbConnection(row)"
                 >测试连接</el-button>
-                <el-button size="small" link type="danger" :icon="Delete" @click="handleDeleteDbConfig(row)">删除</el-button>
+                <el-button v-if="can('DELETE', `/api/env-configs/db-configs/${row.id}`)" size="small" link type="danger" :icon="Delete" @click="handleDeleteDbConfig(row)">删除</el-button>
               </div>
             </template>
           </el-table-column>
@@ -361,7 +362,7 @@
             <el-input v-model="dbForm.db_password" type="password" show-password placeholder="请显式填写配置" :disabled="dbForm.db_type === 'sqlite'" />
           </el-form-item>
           <el-form-item label=" ">
-            <el-button :icon="Connection" :loading="dbTesting" @click="handleTestDbForm">测试连接</el-button>
+            <el-button v-if="can('POST', '/api/env-configs/db-configs/test-connection')" :icon="Connection" :loading="dbTesting" @click="handleTestDbForm">测试连接</el-button>
           </el-form-item>
           <el-form-item label="备注">
             <el-input v-model="dbForm.remark" type="textarea" :rows="2" placeholder="可选备注" />
@@ -369,7 +370,7 @@
         </el-form>
         <template #footer>
           <el-button @click="dbFormVisible = false">取消</el-button>
-          <el-button type="primary" :loading="dbSaving" @click="handleSaveDbConfig">保存</el-button>
+          <el-button v-if="can(dbIsEdit ? 'PUT' : 'POST', dbIsEdit ? `/api/env-configs/db-configs/${dbForm.id}` : `/api/env-configs/${currentDbEnvRow?.id}/db-configs`)" type="primary" :loading="dbSaving" @click="handleSaveDbConfig">保存</el-button>
         </template>
       </el-dialog>
     </el-dialog>
@@ -377,6 +378,8 @@
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, onMounted } from 'vue'
 import { Plus, Edit, Delete, Refresh, Key, ArrowDown, Connection, Coin } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'

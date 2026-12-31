@@ -1,11 +1,12 @@
 """环境配置 ORM 模型"""
 from sqlalchemy import Column, String, Integer, Text, DateTime, func
 from ..database import Base
+from .scope import ScopedResource
 from .test_case import PK
 from ..core.password_storage import StoredPassword
 
 
-class EnvConfig(Base):
+class EnvConfig(ScopedResource, Base):
     __tablename__ = "env_configs"
 
     id = Column(PK, primary_key=True, autoincrement=True)

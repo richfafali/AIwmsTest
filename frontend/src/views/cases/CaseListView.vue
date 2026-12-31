@@ -4,11 +4,11 @@
       <h2>测试用例管理</h2>
       <div class="page-header-right">
         <EnvSelector />
-        <el-button type="primary" :icon="Plus" @click="$router.push('/cases/new')">新建用例</el-button>
-        <el-upload :show-file-list="false" :before-upload="handleImport" accept=".xlsx">
+        <el-button v-if="can('POST', '/api/test-cases')" type="primary" :icon="Plus" @click="$router.push('/cases/new')">新建用例</el-button>
+        <el-upload v-if="can('POST', '/api/test-cases/import')" :show-file-list="false" :before-upload="handleImport" accept=".xlsx">
           <el-button :icon="Upload">导入</el-button>
         </el-upload>
-        <el-dropdown @command="handleExport">
+        <el-dropdown v-if="can('GET', '/api/test-cases/export')" @command="handleExport">
           <el-button :icon="Download">导出<el-icon class="el-icon--right"><ArrowDown /></el-icon></el-button>
           <template #dropdown>
             <el-dropdown-menu>
@@ -55,8 +55,8 @@
         <el-table-column prop="creator" label="创建人" width="90" align="center" />
         <el-table-column label="操作" width="150" align="center" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="$router.push(`/cases/${row.id}/edit`)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+            <el-button v-if="can('PUT', `/api/test-cases/${row.id}`) && can('GET', `/api/test-cases/${row.id}`)" size="small" @click="$router.push(`/cases/${row.id}/edit`)">编辑</el-button>
+            <el-button v-if="can('DELETE', `/api/test-cases/${row.id}`)" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -74,6 +74,8 @@
 </template>
 
 <script setup>
+import { useAccess } from '../../security/useAccess'
+const can = useAccess()
 import { ref, reactive, onMounted } from 'vue'
 import { Plus, Upload, Download, ArrowDown, Search, Refresh } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'

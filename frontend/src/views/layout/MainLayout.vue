@@ -74,6 +74,9 @@
           </el-breadcrumb>
         </div>
         <div class="header-right">
+          <el-select v-if="authStore.user?.scopes?.length" :model-value="authStore.scopeId" aria-label="资源范围" style="width: 150px" @change="changeScope">
+            <el-option v-for="scope in authStore.user.scopes" :key="scope.id" :label="scope.name" :value="String(scope.id)" />
+          </el-select>
           <div class="env-type-toggle">
             <div
               v-for="t in envTypeOptions"
@@ -116,7 +119,7 @@
 
       <el-main class="app-main">
         <router-view v-slot="{ Component }">
-          <component :is="Component" :key="$route.fullPath" />
+          <component :is="Component" :key="`${authStore.scopeId}:${$route.fullPath}`" />
         </router-view>
       </el-main>
     </el-container>
@@ -138,6 +141,11 @@ const authStore = useAuthStore()
 const envStore = useEnvStore()
 const collapsed = ref(false)
 const envTypeOptions = ['STG', 'UAT']
+const changeScope = (id) => {
+  authStore.selectScope(id)
+  envStore.setTestEnv(null)
+  router.replace('/access')
+}
 
 const activeMenu = computed(() => {
   const path = route.path
@@ -179,6 +187,8 @@ const allMenuItems = [
   ]},
   { path: '/settings', title: '系统设置', icon: 'Setting', children: [
     { path: '/settings/env-config', title: '环境配置', icon: 'SetUp' },
+    { path: '/settings/env-metadata', title: '环境信息', icon: 'SetUp' },
+    { path: '/settings/audit', title: '安全审计', icon: 'Document' },
   ]},
 ]
 

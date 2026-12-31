@@ -1,11 +1,12 @@
 """测试用例 ORM 模型"""
 from sqlalchemy import Column, BigInteger, Integer, String, Text, DateTime, JSON, func
 from ..database import Base
+from .scope import ScopedResource
 
 PK = BigInteger().with_variant(Integer, "sqlite")
 
 
-class TestCase(Base):
+class TestCase(ScopedResource, Base):
     __tablename__ = "test_cases"
 
     id = Column(PK, primary_key=True, autoincrement=True)
@@ -24,7 +25,7 @@ class TestCase(Base):
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
-class TestStep(Base):
+class TestStep(ScopedResource, Base):
     __tablename__ = "test_steps"
 
     id = Column(PK, primary_key=True, autoincrement=True)
