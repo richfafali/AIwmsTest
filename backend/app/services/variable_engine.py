@@ -1,7 +1,8 @@
 """变量引擎：占位符替换 / 路径提取 / 内置函数
 
 变量作用域（后者覆盖前者）：全局环境变量 -> 环境变量 -> 场景私有变量 -> 运行时提取变量。
-占位符语法：${var}、${var.a.b[0]}、${$rand(6)}、${$timestamp()}、${$uuid()}。
+占位符语法：${var}、${var.a.b[0]}、${$rand(6)}、${$timestamp()}、${$uuid()}；
+接口调试同时支持 Postman 风格的 {{var}}（未找到时保留原样，便于原样透传）。
 """
 import re
 import random
@@ -13,6 +14,7 @@ from ..models.env_config import EnvConfig
 from ..core.crypto import decrypt
 
 PLACEHOLDER = re.compile(r"\$\{([^}]+)\}")
+BRACE_PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 FUNC = re.compile(r"\$(\w+)\(([^)]*)\)")
 TOKEN = re.compile(r"[^.\[\]]+")
 
@@ -85,15 +87,25 @@ def _eval_expr(expr: str, ctx: dict):
 
 
 def resolve(text, ctx: dict):
-    """替换字符串中的占位符与内置函数"""
+    """替换字符串中的占位符与内置函数
+
+    - {{var}}：未找到时保留原样（接口调试可原样透传给后端）
+    - ${var}：未找到时替换为空串（保持原有行为）
+    """
     if text is None or not isinstance(text, str):
         return text
+
+    def repl_brace(m):
+        v = _eval_expr(m.group(1), ctx)
+        return m.group(0) if v is None else str(v)
+
+    s = BRACE_PLACEHOLDER.sub(repl_brace, text)
 
     def repl(m):
         v = _eval_expr(m.group(1), ctx)
         return "" if v is None else str(v)
 
-    s = PLACEHOLDER.sub(repl, text)
+    s = PLACEHOLDER.sub(repl, s)
     s = FUNC.sub(lambda m: _builtin(m.group(1), m.group(2)), s)
     return s
 

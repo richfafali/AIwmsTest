@@ -2,6 +2,8 @@ import http from './http'
 
 export const apiDebugApi = {
   send: (data) => http.post('/api-debug/send', data),
+  preview: (data) => http.post('/api-debug/preview', data),
+  varNames: (envConfigId) => http.get('/api-debug/var-names', { params: { env_config_id: envConfigId } }),
   sendUpload: (payload, files) => {
     const fd = new FormData()
     fd.append('payload', JSON.stringify(payload))

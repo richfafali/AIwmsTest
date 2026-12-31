@@ -192,6 +192,7 @@ class ApiDebugHistory(Base):
     env_config_id = Column(BigInteger)
     resp_status = Column(Integer)
     resp_time_ms = Column(Integer)
+    variables_snapshot = Column(JSON)   # 变量快照：环境/临时变量/CSV 选中行
     operator = Column(String(64))
     created_at = Column(DateTime, server_default=func.now())
 
@@ -228,6 +229,8 @@ class ApiDebugRequest(Base):
     env_config_id = Column(BigInteger)
     assert_rules = Column(JSON)
     extract_rules = Column(JSON)
+    temp_variables = Column(JSON)       # 临时变量 [{name, value, remark}]
+    csv_enabled = Column(Integer, default=0)   # 是否启用 CSV 参数化（不存文件本体）
     sort_order = Column(Integer, default=0)
     creator = Column(String(64), default="系统")
     created_at = Column(DateTime, server_default=func.now())

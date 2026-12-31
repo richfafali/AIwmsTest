@@ -39,7 +39,16 @@
           </el-menu-item>
         </template>
       </el-menu>
-      <!-- 隐藏入口：常驻侧边栏最底部，低调样式，点击进入投资策略 -->
+      <!-- 隐藏入口：常驻侧边栏最底部，低调样式 -->
+      <div
+        class="stealth-entry"
+        :class="{ active: route.path === '/stock-insight' }"
+        :title="collapsed ? '资讯及政策' : ''"
+        @click="router.push('/stock-insight')"
+      >
+        <el-icon :size="14"><Reading /></el-icon>
+        <span v-show="!collapsed" class="stealth-text">资讯及政策</span>
+      </div>
       <div
         class="stealth-entry"
         :class="{ active: route.path === '/stock-strategy' }"
@@ -116,7 +125,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { TrendCharts } from '@element-plus/icons-vue'
+import { Reading, TrendCharts } from '@element-plus/icons-vue'
 import { useAuthStore } from '../../stores/auth'
 import { useEnvStore } from '../../stores/env'
 
@@ -158,6 +167,7 @@ const menuItems = [
     { path: '/automation/runs', title: '执行报告', icon: 'DataAnalysis' },
     { path: '/automation/tasks', title: '任务中心', icon: 'Timer' },
   ]},
+  { path: '/load-test', title: '接口压测', icon: 'Cpu' },
   { path: '/tools', title: '在线工具', icon: 'Tools', children: [
     { path: '/tools/json', title: 'JSON工具', icon: 'Files' },
     { path: '/tools/word-count', title: '字数统计', icon: 'EditPen' },

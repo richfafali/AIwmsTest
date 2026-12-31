@@ -24,23 +24,23 @@ if not exist "%FRONTEND_DIR%\node_modules" (
     popd
 )
 
-echo [1/3] Starting backend (FastAPI) on port 8000...
-start "WMS-Backend" /d "%BACKEND_DIR%" cmd /k "venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
-echo       Backend: http://localhost:8000/docs
+echo [1/3] Starting backend (FastAPI) on port 8181...
+start "WMS-Backend" /d "%BACKEND_DIR%" cmd /k "venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8181"
+echo       Backend: http://localhost:8181/docs
 
-echo [2/3] Starting frontend (Vite) on port 5173...
+echo [2/3] Starting frontend (Vite) on port 5151...
 start "WMS-Frontend" /d "%FRONTEND_DIR%" cmd /k "npm run dev"
-echo       Frontend: http://localhost:5173
+echo       Frontend: http://localhost:5151
 
 echo [3/3] Waiting for services...
 ping -n 7 127.0.0.1 >nul
-start "" http://localhost:5173
+start "" http://localhost:5151
 
 echo.
 echo ============================================
 echo   Services started.
-echo   Frontend: http://localhost:5173
-echo   Backend:  http://localhost:8000/docs
+echo   Frontend: http://localhost:5151
+echo   Backend:  http://localhost:8181/docs
 echo ============================================
 echo Press any key to close this window (services keep running).
 pause >nul

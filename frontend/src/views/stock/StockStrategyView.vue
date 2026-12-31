@@ -32,6 +32,30 @@
       </div>
     </div>
 
+    <!-- 消息面依据（来自资讯及政策模块一键同步） -->
+    <div v-if="insightHandoff" class="insight-handoff">
+      <div class="ih-head">
+        <el-icon size="14"><InfoFilled /></el-icon>
+        <strong>消息面依据 · 资讯及政策（{{ insightHandoff.period_label }}）</strong>
+        <span class="ih-time">{{ insightHandoff.synced_at }}</span>
+        <el-icon class="ih-close" size="12" title="关闭" @click="closeHandoff"><Close /></el-icon>
+      </div>
+      <p class="ih-notes">{{ insightHandoff.notes }}</p>
+      <div class="ih-row" v-if="insightHandoff.sectors && insightHandoff.sectors.length">
+        <span class="ih-label">核心板块</span>
+        <span class="ih-chip" v-for="s in insightHandoff.sectors" :key="s.name">
+          {{ s.name }} · {{ s.impact_level }} · {{ s.priority }}
+        </span>
+      </div>
+      <div class="ih-row" v-if="insightHandoff.stocks && insightHandoff.stocks.length">
+        <span class="ih-label">重点个股</span>
+        <span class="ih-chip stock" v-for="s in insightHandoff.stocks" :key="s.code"
+              @click="select({ market: s.market, code: s.code, name: s.name })">
+          {{ s.name }} · {{ s.impact_level }}
+        </span>
+      </div>
+    </div>
+
     <!-- 大盘指数 -->
     <div class="index-row">
       <div
@@ -589,6 +613,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElNotification } from 'element-plus'
 import {
   Aim, Bell, Close, Coin, DataLine, Document, Finished, Histogram, InfoFilled,
@@ -602,6 +627,13 @@ import {
 } from '../../utils/stockTech'
 
 // ===== 基础状态 =====
+const route = useRoute()
+const insightHandoff = ref(null)
+
+const closeHandoff = () => {
+  insightHandoff.value = null
+  localStorage.removeItem('stock_insight_handoff')
+}
 const periods = [
   { key: 'day', label: '日K' },
   { key: 'week', label: '周K' },
@@ -1428,12 +1460,15 @@ watch(kline, renderChart)
 // ===== 生命周期 =====
 onMounted(async () => {
   await Promise.all([loadWatchlist(), loadIndices()])
-  const saved = localStorage.getItem('stock_strategy_symbol')
+  // 支持从「资讯及政策」页带 symbol/name 跳转，其次读取上次选择
+  const querySymbol = String(route.query.symbol || '').toLowerCase()
+  const queryName = String(route.query.name || '')
+  const saved = querySymbol || localStorage.getItem('stock_strategy_symbol')
   if (saved) {
     const market = saved.slice(0, 2)
     const code = saved.slice(2)
     const hit = [...watchlist.value, ...indices.value].find((s) => s.market === market && s.code === code)
-    currentTarget.value = { market, code, name: hit?.name || '' }
+    currentTarget.value = { market, code, name: hit?.name || queryName || '' }
   }
   await loadKline()
   if (!currentTarget.value.name) {
@@ -1447,6 +1482,14 @@ onMounted(async () => {
   restoreNotify()
   loadFlow()
   loadNews()
+
+  // 读取「资讯及政策」模块一键同步的消息面依据
+  try {
+    const handoffRaw = localStorage.getItem('stock_insight_handoff')
+    if (handoffRaw) insightHandoff.value = JSON.parse(handoffRaw)
+  } catch (e) {
+    localStorage.removeItem('stock_insight_handoff')
+  }
 
   // 行情 10 秒轮询，K线/新闻每 60 秒静默刷新，全市场扫描每 10 分钟重算
   // 盯盘开启时资金流每 60 秒刷新，否则每 2 分钟
@@ -1486,6 +1529,78 @@ onBeforeUnmount(() => {
 .stock-page {
   max-width: 1680px;
   margin: 0 auto;
+}
+
+/* 消息面依据（资讯及政策同步） */
+.insight-handoff {
+  background: linear-gradient(135deg, #f8f9ff, #f3f7ff);
+  border: 1px solid #dbe6ff;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.ih-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1d4ed8;
+  font-size: 13px;
+}
+
+.ih-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: #98a2b3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ih-close {
+  margin-left: 8px;
+  color: #98a2b3;
+  cursor: pointer;
+}
+
+.ih-close:hover {
+  color: #667085;
+}
+
+.ih-notes {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #344054;
+}
+
+.ih-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.ih-label {
+  font-size: 11px;
+  color: #667085;
+  flex-shrink: 0;
+}
+
+.ih-chip {
+  font-size: 11px;
+  color: #1d4ed8;
+  background: #fff;
+  border: 1px solid #dbe6ff;
+  border-radius: 4px;
+  padding: 1px 7px;
+}
+
+.ih-chip.stock {
+  cursor: pointer;
+}
+
+.ih-chip.stock:hover {
+  background: #eff6ff;
 }
 
 .stock-header {

@@ -473,8 +473,8 @@ def oms_audit_sales_order(config_id: int, payload: dict, db: Session = Depends(g
         update_body.update({
             "fileVOList": [
                 {
-                    "fileId": "2109813450814885890",
-                    "fileName": "JGJTLCDZ2LTLT-0560-260428.pdf",
+                    "fileId": "2136643975739285506",
+                    "fileName": "MNBCX01-261216_02C1.pdf",
                     "fileSourceType": 1,
                     "isDelete": 0,
                     "isAdd": True,

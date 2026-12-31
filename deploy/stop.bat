@@ -7,8 +7,8 @@ REM Keep this file ASCII-only. Chinese text in a .bat can break cmd parsing.
 
 echo ===== Stopping services =====
 
-call :kill_port 8000
-call :kill_port 5173
+call :kill_port 8181
+call :kill_port 5151
 
 where docker >nul 2>&1
 if not errorlevel 1 (

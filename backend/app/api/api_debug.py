@@ -22,7 +22,7 @@ def _prepare(payload: dict, files=None, file_field=None):
     body = payload.get("body")
     if isinstance(body, str):
         body = resolve(body, ctx)
-    url = join_url(payload.get("_base_url"), payload.get("url"))
+    url = join_url(payload.get("_base_url"), resolve(payload.get("url"), ctx))
     if (payload.get("method") or "GET").upper() not in ("GET", "HEAD", "OPTIONS"):
         pass
     return headers, params, form_data, body, url
@@ -63,6 +63,7 @@ def _run_send(db: Session, payload: dict, files=None, operator="系统"):
             env_config_id=env_config_id,
             resp_status=resp.get("status"),
             resp_time_ms=resp.get("time_ms"),
+            variables_snapshot=payload.get("variables_snapshot"),
             operator=operator,
         )
         db.add(his)
@@ -116,6 +117,36 @@ async def debug_send_upload(
                     "headers": headers, "params": params, "body": body, "form_data": form_data},
         "response": resp,
         "history_id": his_id,
+    })
+
+
+@router.get("/var-names")
+def list_var_names(env_config_id: int = Query(None), db: Session = Depends(get_db)):
+    """当前环境可用的变量名（含全局变量），供前端提示/校验使用"""
+    ctx = build_context(db, env_config_id)
+    return ok({"keys": sorted(k for k in ctx.keys() if not str(k).startswith("$"))})
+
+
+@router.post("/preview")
+def debug_preview(payload: dict, db: Session = Depends(get_db)):
+    """预览渲染后的完整请求报文（不发送请求）"""
+    data = payload or {}
+    ctx = build_context(db, data.get("env_config_id"))
+    if data.get("variables"):
+        ctx.update(data["variables"])
+    full = dict(data)
+    full["_ctx"] = ctx
+    full["_base_url"] = ctx.get("base_url")
+    headers, params, form_data, body, url = _prepare(full)
+    if "Authorization" not in headers and "authorization" not in headers:
+        token = ctx.get("token") or ctx.get("access_token")
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    return ok({
+        "method": data.get("method", "GET"), "url": url,
+        "headers": headers, "params": params,
+        "body_type": data.get("body_type", "json"),
+        "body": body, "form_data": form_data,
     })
 
 
@@ -181,14 +212,15 @@ def _req_full(r: ApiDebugRequest) -> dict:
         "body_type": r.body_type, "body": r.body, "form_data": r.form_data,
         "file_field": r.file_field, "env_config_id": r.env_config_id,
         "assert_rules": r.assert_rules, "extract_rules": r.extract_rules,
+        "temp_variables": r.temp_variables or [], "csv_enabled": r.csv_enabled or 0,
     }
 
 
 def _apply_request_fields(r: ApiDebugRequest, data: dict):
-    for field in ("name", "method", "url", "body_type", "body", "file_field", "system_name"):
+    for field in ("name", "method", "url", "body_type", "body", "file_field", "system_name", "csv_enabled"):
         if field in data and data[field] is not None:
             setattr(r, field, data[field])
-    for field in ("headers", "params", "form_data", "assert_rules", "extract_rules"):
+    for field in ("headers", "params", "form_data", "assert_rules", "extract_rules", "temp_variables"):
         if field in data:
             setattr(r, field, data[field])
     if "env_config_id" in data:

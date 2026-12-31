@@ -67,9 +67,59 @@
           </el-breadcrumb>
           <div class="ws-actions">
             <span class="env-label">环境变量</span>
-            <el-select v-model="tab.form.env_config_id" placeholder="选择环境" clearable class="env-sel-top">
+            <el-select
+              v-model="tab.form.env_config_id"
+              placeholder="选择环境"
+              clearable
+              class="env-sel-top"
+              @change="loadEnvVarNames"
+            >
               <el-option v-for="e in envs" :key="e.id" :label="e.name" :value="e.id" />
             </el-select>
+            <el-popover placement="bottom-end" :width="340" trigger="click">
+              <template #reference>
+                <el-button size="small" :icon="MagicStick">可用变量</el-button>
+              </template>
+              <div class="var-panel">
+                <div class="var-group-title">环境变量</div>
+                <div class="var-chips">
+                  <el-tag
+                    v-for="k in envVarNames"
+                    :key="'env-' + k"
+                    size="small"
+                    class="var-chip"
+                    @click="copyVar(k)"
+                  >{{ fmtVar(k) }}</el-tag>
+                  <span v-if="!envVarNames.length" class="var-empty">未选择环境或环境无变量</span>
+                </div>
+                <div class="var-group-title">临时变量</div>
+                <div class="var-chips">
+                  <el-tag
+                    v-for="v in tab.form.temp_variables.filter(x => x.name)"
+                    :key="'tmp-' + v.name"
+                    size="small"
+                    type="warning"
+                    class="var-chip"
+                    @click="copyVar(v.name)"
+                  >{{ fmtVar(v.name) }}</el-tag>
+                  <span v-if="!tab.form.temp_variables.some(x => x.name)" class="var-empty">暂无临时变量</span>
+                </div>
+                <div class="var-group-title">CSV 变量</div>
+                <div class="var-chips">
+                  <el-tag
+                    v-for="h in tab.csv.headers"
+                    :key="'csv-' + h"
+                    size="small"
+                    type="success"
+                    class="var-chip"
+                    @click="copyVar(h)"
+                  >{{ fmtVar(h) }}</el-tag>
+                  <span v-if="!tab.csv.headers.length" class="var-empty">未上传参数文件</span>
+                </div>
+                <div class="var-panel-tip">点击变量名复制；输入 <span v-text="'{{'"></span> 会自动提示可用变量</div>
+              </div>
+            </el-popover>
+            <el-button size="small" :icon="View" @click="openPreview">变量预览</el-button>
             <el-button :icon="Clock" size="small" @click="openHistory">历史记录</el-button>
             <el-button type="primary" :icon="Collection" size="small" @click="openSaveDialog">保存到集合</el-button>
           </div>
@@ -81,24 +131,56 @@
             <el-select v-model="tab.form.method" class="method-sel">
               <el-option v-for="m in methods" :key="m" :label="m" :value="m" />
             </el-select>
-            <el-input
-              v-model="tab.form.url"
-              class="url-input"
-              placeholder="请求路径，如 /api/order/create（支持完整 URL）"
-              @keyup.enter="handleSend"
-            />
-            <el-button type="primary" class="send-btn" :loading="sending" @click="handleSend">发送</el-button>
+            <div class="url-wrap" @keyup="onVarKeyup" @click="onVarClick">
+              <el-input
+                v-model="tab.form.url"
+                class="url-input"
+                placeholder="请求路径，如 {{host}}/api/order/create（支持完整 URL）"
+                @keyup.enter="handleSend"
+                @blur="hideVarHint"
+              />
+            </div>
+            <el-button
+              v-if="!tab.batchRunning"
+              type="primary"
+              class="send-btn"
+              :loading="sending"
+              @click="handleSend"
+            >{{ sendLabel }}</el-button>
+            <el-button
+              v-else
+              type="danger"
+              class="send-btn"
+              :icon="VideoPause"
+              @click="stopBatch"
+            >停止</el-button>
           </div>
-          <div class="req-base">Base URL：{{ currentBase || '未选择环境' }}</div>
+          <div class="req-base">
+            Base URL：{{ currentBase || '未选择环境' }}
+            <el-tag
+              v-if="tab.csv.fileName"
+              size="small"
+              type="success"
+              effect="plain"
+              class="csv-badge"
+            >CSV：{{ tab.csv.fileName }}（{{ tab.csv.rows.length }} 行{{ tab.csv.truncated ? '，已裁剪' : '' }}）</el-tag>
+            <el-tag
+              v-else-if="tab.form.csv_enabled"
+              size="small"
+              type="info"
+              effect="plain"
+              class="csv-badge"
+            >该接口启用 CSV 参数化，请重新上传参数文件</el-tag>
+          </div>
 
           <el-tabs v-model="reqTab" class="req-tabs-pane">
             <el-tab-pane name="params">
               <template #label>Params<span v-if="tab.form.params.length" class="tab-count"> {{ tab.form.params.length }}</span></template>
-              <KeyValueEditor v-model="tab.form.params" />
+              <KeyValueEditor v-model="tab.form.params" @value-keyup="onVarKeyup" @value-blur="hideVarHint" />
             </el-tab-pane>
             <el-tab-pane name="headers">
               <template #label>Headers<span v-if="tab.form.headers.length" class="tab-count"> {{ tab.form.headers.length }}</span></template>
-              <KeyValueEditor v-model="tab.form.headers" />
+              <KeyValueEditor v-model="tab.form.headers" @value-keyup="onVarKeyup" @value-blur="hideVarHint" />
             </el-tab-pane>
             <el-tab-pane name="body">
               <template #label>Body</template>
@@ -106,20 +188,22 @@
                 <el-radio-button v-for="b in bodyTypes" :key="b.value" :label="b.value">{{ b.label }}</el-radio-button>
               </el-radio-group>
 
-              <el-input
-                v-if="tab.form.body_type === 'json' || tab.form.body_type === 'raw'"
-                v-model="tab.form.body"
-                type="textarea"
-                :rows="9"
-                :placeholder="tab.form.body_type === 'json' ? '{\n  &quot;key&quot;: &quot;value&quot;\n}' : '原始请求体内容'"
-                class="body-textarea"
-              />
+              <div v-if="tab.form.body_type === 'json' || tab.form.body_type === 'raw'" @keyup="onVarKeyup" @click="onVarClick">
+                <el-input
+                  v-model="tab.form.body"
+                  type="textarea"
+                  :rows="9"
+                  :placeholder="tab.form.body_type === 'json' ? '{\n  &quot;key&quot;: &quot;{{变量名}}&quot;\n}' : '原始请求体内容'"
+                  class="body-textarea"
+                  @blur="hideVarHint"
+                />
+              </div>
               <template v-else-if="tab.form.body_type === 'form' || tab.form.body_type === 'x-www-form'">
                 <div class="kv-head">
                   <span class="kv-h-key">Key</span>
                   <span class="kv-h-value">Value</span>
                 </div>
-                <KeyValueEditor v-model="tab.form.form_data" />
+                <KeyValueEditor v-model="tab.form.form_data" @value-keyup="onVarKeyup" @value-blur="hideVarHint" />
                 <div v-if="tab.form.body_type === 'form'" class="file-row">
                   <span class="file-key">file</span>
                   <el-upload
@@ -163,6 +247,111 @@
               </div>
               <el-button :icon="Plus" size="small" @click="addExtract">添加变量</el-button>
             </el-tab-pane>
+            <el-tab-pane name="tempvars">
+              <template #label>临时变量<span v-if="tab.form.temp_variables.length" class="tab-count"> {{ tab.form.temp_variables.length }}</span></template>
+              <div class="tempvar-toolbar">
+                <el-button :icon="Plus" size="small" @click="addTempVar">添加一行</el-button>
+                <el-button :icon="Upload" size="small" @click="triggerImportTempVars">导入 JSON</el-button>
+                <el-button :icon="Download" size="small" @click="exportTempVars">导出 JSON</el-button>
+                <el-button :icon="Delete" size="small" type="danger" plain @click="clearTempVars">清空</el-button>
+                <span class="var-tip">仅当前标签页有效，关闭后销毁；可在 URL / Params / Headers / Body / 断言 / 提取规则中使用 <span v-text="'{{变量名}}'"></span></span>
+              </div>
+              <el-table
+                :data="tab.form.temp_variables"
+                border
+                size="small"
+                empty-text="暂无临时变量"
+                class="tempvar-table"
+              >
+                <el-table-column label="变量名" width="240">
+                  <template #default="{ row }">
+                    <el-input v-model="row.name" size="small" placeholder="变量名，如 orderNo" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="变量值" min-width="240">
+                  <template #default="{ row }">
+                    <el-input v-model="row.value" size="small" placeholder="变量值" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="备注" min-width="160">
+                  <template #default="{ row }">
+                    <el-input v-model="row.remark" size="small" placeholder="备注（可选）" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" width="150" align="center">
+                  <template #default="{ $index, row }">
+                    <el-button link type="primary" size="small" :disabled="!row.name" @click="copyVar(row.name)">复制</el-button>
+                    <el-button link type="danger" size="small" @click="removeTempVar($index)">删除</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <input ref="tempVarInputRef" type="file" accept=".json,application/json" class="hidden-input" @change="onTempVarFileChange" />
+            </el-tab-pane>
+            <el-tab-pane name="csv">
+              <template #label>参数文件 (CSV)<span v-if="tab.csv.rows.length" class="tab-count"> {{ tab.csv.rows.length }}</span></template>
+              <div class="csv-toolbar">
+                <el-button :icon="Upload" size="small" type="primary" plain @click="triggerCsvUpload">上传 CSV</el-button>
+                <el-button :icon="Refresh" size="small" :disabled="!tab.csv.rawText" @click="reparseCsv">刷新预览</el-button>
+                <el-button :icon="Delete" size="small" type="danger" plain :disabled="!tab.csv.fileName" @click="removeCsv">移除文件</el-button>
+                <el-button :icon="Download" size="small" @click="downloadCsvTemplate">下载模板</el-button>
+                <span v-if="tab.csv.fileName" class="csv-file">{{ tab.csv.fileName }}</span>
+              </div>
+              <el-alert v-if="tab.csv.error" :title="tab.csv.error" type="error" show-icon :closable="false" class="csv-alert" />
+              <el-alert
+                v-if="tab.csv.truncated"
+                :title="`CSV 共 ${tab.csv.totalRows} 行，已按上限裁剪为前 ${tab.csv.rows.length} 行`"
+                type="warning"
+                show-icon
+                :closable="false"
+                class="csv-alert"
+              />
+              <template v-if="tab.csv.headers.length">
+                <div class="csv-controls">
+                  <span class="csv-label">调试数据行</span>
+                  <el-select v-model="tab.csv.selected" size="small" class="csv-row-select">
+                    <el-option
+                      v-for="(r, i) in tab.csv.rows"
+                      :key="i"
+                      :label="csvRowLabel(r, i)"
+                      :value="i"
+                    />
+                  </el-select>
+                  <el-checkbox v-model="tab.csv.batch" :disabled="tab.batchRunning">批量执行</el-checkbox>
+                  <template v-if="tab.csv.batch">
+                    <span class="csv-label">请求间隔</span>
+                    <el-input-number
+                      v-model="tab.csv.interval"
+                      :min="0"
+                      :max="10000"
+                      :step="100"
+                      size="small"
+                      controls-position="right"
+                      class="csv-interval"
+                    />
+                    <span class="csv-label">ms</span>
+                  </template>
+                </div>
+                <el-table
+                  :data="tab.csv.rows"
+                  border
+                  size="small"
+                  max-height="300"
+                  class="csv-preview"
+                  :row-class-name="csvRowClass"
+                  @row-click="onCsvRowClick"
+                >
+                  <el-table-column label="#" type="index" width="55" align="center" />
+                  <el-table-column v-for="h in tab.csv.headers" :key="h" :label="h" min-width="140">
+                    <template #default="{ row }">{{ row[h] }}</template>
+                  </el-table-column>
+                </el-table>
+                <div class="csv-hint">
+                  变量优先级：CSV 文件变量 &gt; 临时变量 &gt; 环境变量；首行为表头，每行是一组参数，最多 50 行。
+                </div>
+              </template>
+              <el-empty v-else description="上传 CSV 文件后在此预览（首行为表头，每行一组参数）" :image-size="70" />
+              <input ref="csvInputRef" type="file" accept=".csv,text/csv" class="hidden-input" @change="onCsvFileChange" />
+            </el-tab-pane>
           </el-tabs>
         </el-card>
 
@@ -173,11 +362,18 @@
               <el-tab-pane label="Body" name="body" />
               <el-tab-pane label="Headers" name="headers" />
               <el-tab-pane name="result">
-                <template #label>测试结果<span v-if="tab.assertResults.length" class="tab-count"> {{ tab.assertResults.length }}</span></template>
+                <template #label>测试结果<span v-if="tab.batchResults.length || tab.assertResults.length" class="tab-count"> {{ tab.batchResults.length || tab.assertResults.length }}</span></template>
               </el-tab-pane>
             </el-tabs>
             <div class="resp-meta">
-              <template v-if="tab.resp">
+              <el-tag v-if="tab.batchRunning" type="warning" size="small" effect="dark">
+                批量执行中 {{ tab.batchResults.length }}/{{ tab.csv.rows.length }}
+              </el-tag>
+              <template v-else-if="tab.batchResults.length">
+                <el-tag type="success" size="small">通过 {{ batchPassCount }}</el-tag>
+                <el-tag type="danger" size="small">失败 {{ tab.batchResults.length - batchPassCount }}</el-tag>
+              </template>
+              <template v-else-if="tab.resp">
                 <el-tag :type="statusType(tab.resp.status)" size="small" effect="dark">
                   {{ tab.resp.status }} {{ statusText(tab.resp.status) }}
                 </el-tag>
@@ -191,7 +387,7 @@
           <el-alert v-if="tab.resp && tab.resp.error" :title="tab.resp.error" type="error" show-icon :closable="false" class="resp-alert" />
 
           <div class="resp-body">
-            <el-empty v-if="!tab.resp" description="发送请求后在此查看响应" :image-size="70" />
+            <el-empty v-if="!tab.resp && !tab.batchResults.length && !tab.batchRunning" description="发送请求后在此查看响应" :image-size="70" />
             <template v-else>
               <div v-show="respTab === 'body'">
                 <div class="resp-view-toggle">
@@ -209,22 +405,53 @@
                 </div>
               </div>
               <div v-show="respTab === 'headers'">
-                <div v-for="(v, k) in (tab.resp.headers || {})" :key="k" class="header-line">
+                <div v-for="(v, k) in ((tab.resp && tab.resp.headers) || {})" :key="k" class="header-line">
                   <span class="header-k">{{ k }}</span>
                   <span class="header-v">{{ v }}</span>
                 </div>
-                <el-empty v-if="!tab.resp.headers || !Object.keys(tab.resp.headers).length" description="无响应头" :image-size="56" />
+                <el-empty v-if="!tab.resp || !tab.resp.headers || !Object.keys(tab.resp.headers).length" description="无响应头" :image-size="56" />
               </div>
               <div v-show="respTab === 'result'">
-                <el-empty v-if="!tab.assertResults.length" description="未配置断言" :image-size="56" />
-                <div v-for="(r, i) in tab.assertResults" :key="i" class="assert-line" :class="r.pass === true ? 'ok' : r.pass === false ? 'fail' : 'skip'">
-                  <el-icon><CircleCheck v-if="r.pass === true" /><CircleClose v-else-if="r.pass === false" /><Warning v-else /></el-icon>
-                  <span class="assert-type">{{ r.type }}</span>
-                  <span class="assert-target">{{ r.target || '-' }}</span>
-                  <span class="assert-op">{{ r.operator }}</span>
-                  <span class="assert-expected">{{ r.expected }}</span>
-                  <span class="assert-actual">实际：{{ r.actual }}</span>
-                </div>
+                <template v-if="tab.batchResults.length">
+                  <div class="batch-summary">
+                    <span>共 {{ tab.batchResults.length }} 条，通过 {{ batchPassCount }}，失败 {{ tab.batchResults.length - batchPassCount }}</span>
+                    <div class="batch-summary-btns">
+                      <el-button size="small" :icon="Download" @click="exportBatchResults">导出结果 Excel</el-button>
+                      <el-button size="small" :icon="Delete" @click="clearBatchResults">清空结果</el-button>
+                    </div>
+                  </div>
+                  <el-table :data="tab.batchResults" border size="small" max-height="360" class="batch-table" :row-class-name="batchRowClass">
+                    <el-table-column prop="seq" label="序号" width="60" align="center" />
+                    <el-table-column label="参数行" min-width="220" show-overflow-tooltip>
+                      <template #default="{ row }">{{ row.rowText }}</template>
+                    </el-table-column>
+                    <el-table-column prop="status" label="状态码" width="80" align="center" />
+                    <el-table-column prop="time_ms" label="耗时(ms)" width="90" align="center" />
+                    <el-table-column label="结果" width="80" align="center">
+                      <template #default="{ row }">
+                        <el-tag :type="row.pass ? 'success' : 'danger'" size="small">
+                          {{ row.pass ? '成功' : '失败' }}
+                        </el-tag>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="操作" width="100" align="center">
+                      <template #default="{ row }">
+                        <el-button link type="primary" size="small" @click="openBatchDetail(row)">查看详情</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </template>
+                <template v-else>
+                  <el-empty v-if="!tab.assertResults.length" description="未配置断言" :image-size="56" />
+                  <div v-for="(r, i) in tab.assertResults" :key="i" class="assert-line" :class="r.pass === true ? 'ok' : r.pass === false ? 'fail' : 'skip'">
+                    <el-icon><CircleCheck v-if="r.pass === true" /><CircleClose v-else-if="r.pass === false" /><Warning v-else /></el-icon>
+                    <span class="assert-type">{{ r.type }}</span>
+                    <span class="assert-target">{{ r.target || '-' }}</span>
+                    <span class="assert-op">{{ r.operator }}</span>
+                    <span class="assert-expected">{{ r.expected }}</span>
+                    <span class="assert-actual">实际：{{ r.actual }}</span>
+                  </div>
+                </template>
               </div>
             </template>
           </div>
@@ -235,6 +462,78 @@
     <!-- 底部：股票行情监控（可收缩，每秒刷新） -->
     <StockTicker />
 
+    <!-- 变量自动提示 -->
+    <div
+      v-if="varHint.visible"
+      class="var-hint"
+      :style="{ top: varHint.top + 'px', left: varHint.left + 'px' }"
+    >
+      <div
+        v-for="name in varHint.items"
+        :key="name"
+        class="var-hint-item"
+        @mousedown.prevent="insertVar(name)"
+      >{{ fmtVar(name) }}</div>
+    </div>
+
+    <!-- 变量预览 -->
+    <el-dialog v-model="previewVisible" title="变量预览（渲染后的请求报文）" width="760px">
+      <div v-loading="previewLoading" class="preview-box">
+        <template v-if="previewData">
+          <div class="preview-line"><span class="preview-k">Method</span><span>{{ previewData.method }}</span></div>
+          <div class="preview-line"><span class="preview-k">URL</span><span class="preview-url">{{ previewData.url }}</span></div>
+          <div class="preview-sub">Headers</div>
+          <pre class="preview-pre">{{ pretty(previewData.headers) }}</pre>
+          <div class="preview-sub">Params</div>
+          <pre class="preview-pre">{{ pretty(previewData.params) }}</pre>
+          <template v-if="previewData.form_data && Object.keys(previewData.form_data).length">
+            <div class="preview-sub">Form Data</div>
+            <pre class="preview-pre">{{ pretty(previewData.form_data) }}</pre>
+          </template>
+          <template v-if="previewData.body">
+            <div class="preview-sub">Body（{{ previewData.body_type }}）</div>
+            <pre class="preview-pre">{{ prettyBody(previewData.body) }}</pre>
+          </template>
+        </template>
+        <el-empty v-else description="暂无预览内容" :image-size="60" />
+      </div>
+      <template #footer>
+        <el-button @click="previewVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量执行详情 -->
+    <el-dialog v-model="batchDetailVisible" title="执行详情" width="780px">
+      <template v-if="batchDetail">
+        <div class="detail-line">
+          <el-tag :type="batchDetail.pass ? 'success' : 'danger'" size="small">
+            {{ batchDetail.pass ? '成功' : '失败' }}
+          </el-tag>
+          <span class="detail-row-text">{{ batchDetail.rowText }}</span>
+        </div>
+        <div class="detail-title">请求报文</div>
+        <pre class="detail-pre">{{ batchDetail.reqText }}</pre>
+        <div class="detail-title">响应报文</div>
+        <pre class="detail-pre">{{ batchDetail.respText }}</pre>
+        <template v-if="batchDetail.asserts && batchDetail.asserts.length">
+          <div class="detail-title">断言结果</div>
+          <div
+            v-for="(a, i) in batchDetail.asserts"
+            :key="i"
+            class="assert-line"
+            :class="a.pass === true ? 'ok' : a.pass === false ? 'fail' : 'skip'"
+          >
+            <el-icon><CircleCheck v-if="a.pass === true" /><CircleClose v-else-if="a.pass === false" /><Warning v-else /></el-icon>
+            <span class="assert-type">{{ a.type }}</span>
+            <span class="assert-target">{{ a.target || '-' }}</span>
+            <span class="assert-op">{{ a.operator }}</span>
+            <span class="assert-expected">{{ a.expected }}</span>
+            <span class="assert-actual">实际：{{ a.actual }}</span>
+          </div>
+        </template>
+      </template>
+    </el-dialog>
+
     <!-- 调试历史 -->
     <el-drawer v-model="historyVisible" title="调试历史" size="680px">
       <el-table :data="historyList" v-loading="historyLoading" border style="width: 100%" @row-click="applyHistory">
@@ -243,6 +542,12 @@
         <el-table-column prop="body_type" label="Body" width="90" align="center" />
         <el-table-column prop="resp_status" label="状态码" width="80" align="center" />
         <el-table-column prop="resp_time_ms" label="耗时(ms)" width="90" align="center" />
+        <el-table-column label="变量快照" width="90" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.variables_snapshot" size="small" type="info" effect="plain">已记录</el-tag>
+            <span v-else class="resp-meta-text">-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="created_at" label="时间" width="170" align="center" />
       </el-table>
       <template #footer>
@@ -297,11 +602,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, nextTick, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Collection, Delete, Clock, Plus, Upload, Close, CopyDocument, FolderAdd,
-  CircleCheck, CircleClose, Warning,
+  CircleCheck, CircleClose, Warning, MagicStick, View, Download, Refresh, VideoPause,
 } from '@element-plus/icons-vue'
 import CollectionTree from '../../components/automation/CollectionTree.vue'
 import KeyValueEditor from '../../components/automation/KeyValueEditor.vue'
@@ -310,6 +615,9 @@ import StockTicker from '../../components/automation/StockTicker.vue'
 import { apiDebugApi } from '../../api/apiDebug'
 import { envConfigApi } from '../../api/envConfig'
 import { SCENARIO_SYSTEMS } from '../../constants/scenario'
+import {
+  parseCsvText, readTextFile, downloadText, buildCsvTemplate, buildBatchResultXls, CSV_MAX_ROWS,
+} from '../../utils/debugCsv'
 
 const methods = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH']
 const bodyTypes = [
@@ -328,6 +636,18 @@ const reqTab = ref('params')
 const respTab = ref('body')
 const respView = ref('json')
 const sending = ref(false)
+const envVarNames = ref([])
+const csvInputRef = ref(null)
+const tempVarInputRef = ref(null)
+const previewVisible = ref(false)
+const previewLoading = ref(false)
+const previewData = ref(null)
+const batchDetailVisible = ref(false)
+const batchDetail = ref(null)
+const varHint = reactive({
+  visible: false, items: [], top: 0, left: 0, target: null, start: 0, end: 0,
+})
+const VAR_RE = /\{\{\s*([^{}]+?)\s*\}\}/g
 
 const historyVisible = ref(false)
 const historyLoading = ref(false)
@@ -352,7 +672,22 @@ const defaultForm = () => ({
   file_field: 'file',
   assert_rules: [],
   extract_rules: [],
+  temp_variables: [],
+  csv_enabled: 0,
   system_name: '',
+})
+
+const defaultCsv = () => ({
+  fileName: '',
+  rawText: '',
+  headers: [],
+  rows: [],
+  selected: 0,
+  batch: false,
+  interval: 500,
+  error: '',
+  truncated: false,
+  totalRows: 0,
 })
 
 let tabSeq = 0
@@ -367,6 +702,10 @@ const makeTab = (name) => ({
   historyId: null,
   assertResults: [],
   fileList: [],
+  csv: defaultCsv(),
+  batchResults: [],
+  batchRunning: false,
+  batchStop: false,
 })
 
 const tabs = ref([makeTab()])
@@ -374,6 +713,426 @@ const activeIdx = ref(0)
 // 兜底对象，避免极端情况下模板读取报错
 const defaults = makeTab('New Request')
 const tab = computed(() => tabs.value[activeIdx.value] || defaults)
+
+// ===== 变量体系：环境变量 < 临时变量 < CSV =====
+const loadEnvVarNames = async () => {
+  try {
+    const res = await apiDebugApi.varNames(tab.value.form.env_config_id || undefined)
+    envVarNames.value = (res.data && res.data.keys) || []
+  } catch (e) {
+    envVarNames.value = []
+  }
+}
+
+const availableVarNames = computed(() => {
+  const set = new Set(envVarNames.value)
+  ;(tab.value.form.temp_variables || []).forEach((v) => {
+    if (v.name && v.name.trim()) set.add(v.name.trim())
+  })
+  ;(tab.value.csv.headers || []).forEach((h) => set.add(h))
+  return Array.from(set)
+})
+
+const sendLabel = computed(() => (tab.value.csv.batch && tab.value.csv.rows.length ? '批量发送' : '发送'))
+const batchPassCount = computed(() => tab.value.batchResults.filter((r) => r.pass).length)
+const batchRowClass = ({ row }) => (row.pass ? '' : 'batch-row-fail')
+
+const deepCopy = (obj) => JSON.parse(JSON.stringify(obj ?? null))
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** 本地变量上下文（环境变量值由后端渲染，这里只用于断言期望值/预览辅助） */
+const buildLocalCtx = (row) => {
+  const ctx = {}
+  ;(tab.value.form.temp_variables || []).forEach((v) => {
+    if (v.name && v.name.trim()) ctx[v.name.trim()] = v.value ?? ''
+  })
+  if (row) Object.entries(row).forEach(([k, v]) => { ctx[k] = v })
+  return ctx
+}
+
+/** 发送给后端的变量（临时变量 + CSV 行，CSV 覆盖临时变量；环境变量由后端读取） */
+const requestVariables = (row) => {
+  const vars = {}
+  ;(tab.value.form.temp_variables || []).forEach((v) => {
+    if (v.name && v.name.trim()) vars[v.name.trim()] = v.value ?? ''
+  })
+  if (row) Object.entries(row).forEach(([k, v]) => { vars[k] = v })
+  return vars
+}
+
+const renderLocal = (text, ctx) => {
+  if (typeof text !== 'string' || !text) return text
+  return text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, key) => {
+    const k = key.trim()
+    return ctx[k] !== undefined && ctx[k] !== null ? String(ctx[k]) : m
+  })
+}
+
+const collectRawTexts = () => {
+  const f = tab.value.form
+  const texts = [f.url, f.body]
+  ;['params', 'headers', 'form_data'].forEach((key) => {
+    (f[key] || []).forEach((r) => {
+      if (r && r.enabled !== false) texts.push(r.value)
+    })
+  })
+  ;(f.assert_rules || []).forEach((r) => {
+    if (!r) return
+    texts.push(r.target)
+    texts.push(r.expected)
+  })
+  ;(f.extract_rules || []).forEach((r) => { if (r) texts.push(r.path) })
+  return texts.filter((t) => typeof t === 'string' && t)
+}
+
+const findMissingVars = () => {
+  const defined = new Set(availableVarNames.value)
+  const missing = new Set()
+  collectRawTexts().forEach((text) => {
+    const re = new RegExp(VAR_RE.source, 'g')
+    let m = re.exec(text)
+    while (m) {
+      const key = m[1].trim()
+      if (key && !defined.has(key)) missing.add(key)
+      m = re.exec(text)
+    }
+  })
+  return Array.from(missing)
+}
+
+/** 发送前变量校验：存在未定义变量时由用户决定继续或取消 */
+const checkMissingVars = async () => {
+  const missing = findMissingVars()
+  if (!missing.length) return true
+  try {
+    await ElMessageBox.confirm(
+      `未找到变量：${missing.join('、')}。继续发送将原样传递 {{xxx}} 给后端。`,
+      '变量未找到',
+      { confirmButtonText: '继续发送', cancelButtonText: '取消发送', type: 'warning' },
+    )
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
+const fmtVar = (name) => `{{${name}}}`
+
+const copyVar = async (name) => {
+  try {
+    await navigator.clipboard.writeText(`{{${name}}}`)
+    ElMessage.success(`已复制 {{${name}}}`)
+  } catch (e) {
+    ElMessage.error('复制失败')
+  }
+}
+
+// ===== 输入 {{ 自动提示 =====
+const showVarHint = (el) => {
+  if (!el || !el.value || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) {
+    varHint.visible = false
+    return
+  }
+  const pos = el.selectionStart ?? el.value.length
+  const before = el.value.slice(0, pos)
+  const m = before.match(/\{\{([^}\s{]*)$/)
+  if (!m) {
+    varHint.visible = false
+    return
+  }
+  const q = m[1].toLowerCase()
+  const items = availableVarNames.value
+    .filter((k) => k.toLowerCase().includes(q))
+    .slice(0, 12)
+  if (!items.length) {
+    varHint.visible = false
+    return
+  }
+  const rect = el.getBoundingClientRect()
+  varHint.items = items
+  varHint.top = rect.bottom + 4
+  varHint.left = rect.left
+  varHint.target = el
+  varHint.start = pos - m[0].length
+  varHint.end = pos
+  varHint.visible = true
+}
+
+const onVarKeyup = (e) => showVarHint(e.target)
+const onVarClick = (e) => showVarHint(e.target)
+const hideVarHint = () => {
+  setTimeout(() => { varHint.visible = false }, 150)
+}
+
+const insertVar = (name) => {
+  const el = varHint.target
+  if (!el) return
+  const value = el.value || ''
+  el.value = value.slice(0, varHint.start) + `{{${name}}}` + value.slice(varHint.end)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  varHint.visible = false
+  const caret = varHint.start + name.length + 4
+  nextTick(() => {
+    el.focus()
+    try { el.setSelectionRange(caret, caret) } catch (e) { /* ignore */ }
+  })
+}
+
+// ===== 临时变量 =====
+const addTempVar = () => tab.value.form.temp_variables.push({ name: '', value: '', remark: '' })
+const removeTempVar = (idx) => tab.value.form.temp_variables.splice(idx, 1)
+
+const clearTempVars = async () => {
+  if (!tab.value.form.temp_variables.length) return
+  try {
+    await ElMessageBox.confirm('确定清空当前标签页的全部临时变量？', '提示', { type: 'warning' })
+  } catch (e) {
+    return
+  }
+  tab.value.form.temp_variables = []
+}
+
+const exportTempVars = () => {
+  const rows = (tab.value.form.temp_variables || []).filter((v) => v.name)
+  if (!rows.length) {
+    ElMessage.warning('暂无临时变量可导出')
+    return
+  }
+  downloadText(
+    `临时变量_${Date.now()}.json`,
+    JSON.stringify(rows, null, 2),
+    'application/json;charset=utf-8',
+  )
+}
+
+const triggerImportTempVars = () => tempVarInputRef.value && tempVarInputRef.value.click()
+
+const onTempVarFileChange = async (e) => {
+  const file = e.target.files && e.target.files[0]
+  e.target.value = ''
+  if (!file) return
+  try {
+    const text = await readTextFile(file)
+    const data = JSON.parse(text)
+    const list = Array.isArray(data)
+      ? data
+      : Object.entries(data || {}).map(([name, value]) => ({ name, value }))
+    const rows = list
+      .filter((x) => x && (x.name || x.key))
+      .map((x) => ({
+        name: String(x.name ?? x.key ?? '').trim(),
+        value: x.value === undefined || x.value === null ? '' : String(x.value),
+        remark: x.remark || '',
+      }))
+      .filter((x) => x.name)
+    if (!rows.length) {
+      ElMessage.error('JSON 中没有可导入的变量')
+      return
+    }
+    rows.forEach((r) => {
+      const hit = tab.value.form.temp_variables.find((v) => v.name === r.name)
+      if (hit) {
+        hit.value = r.value
+        hit.remark = r.remark || hit.remark
+      } else {
+        tab.value.form.temp_variables.push(r)
+      }
+    })
+    ElMessage.success(`已导入 ${rows.length} 个变量`)
+  } catch (err) {
+    ElMessage.error('JSON 解析失败，请检查文件格式')
+  }
+}
+
+// ===== CSV 参数文件 =====
+const triggerCsvUpload = () => csvInputRef.value && csvInputRef.value.click()
+
+const onCsvFileChange = async (e) => {
+  const file = e.target.files && e.target.files[0]
+  e.target.value = ''
+  if (!file) return
+  try {
+    const text = await readTextFile(file)
+    applyCsvText(text, file.name)
+  } catch (err) {
+    ElMessage.error('文件读取失败')
+  }
+}
+
+const applyCsvText = (text, fileName) => {
+  const t = tab.value
+  t.csv.rawText = text
+  t.csv.fileName = fileName || t.csv.fileName || 'data.csv'
+  try {
+    const parsed = parseCsvText(text, CSV_MAX_ROWS)
+    t.csv.headers = parsed.headers
+    t.csv.rows = parsed.rows
+    t.csv.truncated = parsed.truncated
+    t.csv.totalRows = parsed.totalRows
+    t.csv.selected = 0
+    t.csv.error = ''
+    t.form.csv_enabled = 1
+    ElMessage.success(`CSV 已解析：${parsed.rows.length} 行数据`)
+  } catch (err) {
+    t.csv.headers = []
+    t.csv.rows = []
+    t.csv.truncated = false
+    t.csv.totalRows = 0
+    t.csv.error = err.message || 'CSV 解析失败'
+    t.form.csv_enabled = 0
+  }
+}
+
+const reparseCsv = () => {
+  if (!tab.value.csv.rawText) {
+    ElMessage.warning('请先上传 CSV 文件')
+    return
+  }
+  applyCsvText(tab.value.csv.rawText, tab.value.csv.fileName)
+}
+
+const removeCsv = () => {
+  const t = tab.value
+  t.csv = defaultCsv()
+  t.form.csv_enabled = 0
+  t.batchResults = []
+  ElMessage.info('已移除 CSV 文件')
+}
+
+const downloadCsvTemplate = () => {
+  downloadText('接口调试参数模板.csv', buildCsvTemplate(), 'text/csv;charset=utf-8')
+}
+
+const csvRowLabel = (row, i) => {
+  const brief = tab.value.csv.headers.map((h) => `${h}=${row[h] ?? ''}`).join(', ')
+  return `第${i + 1}行 · ${brief}`.slice(0, 160)
+}
+
+const csvRowClass = ({ rowIndex }) => (rowIndex === tab.value.csv.selected ? 'csv-row-active' : '')
+
+const onCsvRowClick = (row) => {
+  const idx = tab.value.csv.rows.indexOf(row)
+  if (idx >= 0) tab.value.csv.selected = idx
+}
+
+// ===== 响应提取 -> 临时变量 =====
+const applyExtracted = (resp, row = null) => {
+  if (!resp || !resp.json) return
+  const ctx = buildLocalCtx(row)
+  ;(tab.value.form.extract_rules || []).forEach((r) => {
+    if (!r || !r.name || !r.path) return
+    const val = getByPath(resp.json, renderLocal(r.path, ctx))
+    if (val === undefined || val === null) return
+    const text = typeof val === 'object' ? JSON.stringify(val) : String(val)
+    const hit = tab.value.form.temp_variables.find((v) => v.name === r.name)
+    if (hit) hit.value = text
+    else tab.value.form.temp_variables.push({ name: r.name, value: text, remark: '响应提取' })
+  })
+}
+
+// ===== 变量预览 =====
+const openPreview = async () => {
+  previewVisible.value = true
+  previewLoading.value = true
+  previewData.value = null
+  try {
+    const row = tab.value.csv.headers.length ? tab.value.csv.rows[tab.value.csv.selected] : null
+    const res = await apiDebugApi.preview(buildPayload(requestVariables(row), row))
+    previewData.value = res.data
+  } catch (e) {
+    previewData.value = null
+  } finally {
+    previewLoading.value = false
+  }
+}
+
+const pretty = (obj) => {
+  if (obj === null || obj === undefined) return ''
+  try {
+    return JSON.stringify(obj, null, 2)
+  } catch (e) {
+    return String(obj)
+  }
+}
+
+const prettyBody = (body) => {
+  if (typeof body !== 'string') return pretty(body)
+  try {
+    return JSON.stringify(JSON.parse(body), null, 2)
+  } catch (e) {
+    return body
+  }
+}
+
+// ===== 批量执行 =====
+const stopBatch = () => {
+  tab.value.batchStop = true
+  ElMessage.info('正在停止批量执行…')
+}
+
+const clearBatchResults = () => {
+  tab.value.batchResults = []
+}
+
+const buildRequestText = (req) => {
+  if (!req) return '（无请求报文）'
+  const lines = [`${req.method || ''} ${req.url || ''}`]
+  const headers = req.headers || {}
+  if (Object.keys(headers).length) {
+    lines.push('', 'Headers:')
+    Object.entries(headers).forEach(([k, v]) => lines.push(`${k}: ${v}`))
+  }
+  const params = req.params || {}
+  if (Object.keys(params).length) {
+    lines.push('', 'Params:')
+    Object.entries(params).forEach(([k, v]) => lines.push(`${k}=${v}`))
+  }
+  const formData = req.form_data || {}
+  if (Object.keys(formData).length) {
+    lines.push('', 'Form Data:')
+    Object.entries(formData).forEach(([k, v]) => lines.push(`${k}=${v}`))
+  }
+  if (req.body) {
+    lines.push('', 'Body:', prettyBody(req.body))
+  }
+  return lines.join('\n')
+}
+
+const buildResponseText = (resp, error) => {
+  if (error) return `请求失败：${error}`
+  if (!resp) return '（无响应报文）'
+  const lines = [`HTTP ${resp.status ?? ''}`]
+  if (resp.error) lines.push(`错误：${resp.error}`)
+  if (resp.text) lines.push('', resp.text)
+  return lines.join('\n')
+}
+
+const openBatchDetail = (row) => {
+  batchDetail.value = {
+    pass: row.pass,
+    rowText: row.rowText,
+    reqText: buildRequestText(row.request),
+    respText: buildResponseText(row.response, row.error),
+    asserts: row.asserts || [],
+  }
+  batchDetailVisible.value = true
+}
+
+const exportBatchResults = () => {
+  if (!tab.value.batchResults.length) {
+    ElMessage.warning('暂无执行结果')
+    return
+  }
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')
+  downloadText(
+    `接口调试结果_${stamp}.xls`,
+    buildBatchResultXls(tab.value.batchResults),
+    'application/vnd.ms-excel;charset=utf-8',
+  )
+}
+
+watch(() => tab.value.form.env_config_id, () => loadEnvVarNames())
+watch(activeIdx, () => loadEnvVarNames())
 
 const newTab = () => {
   const t = makeTab()
@@ -387,6 +1146,7 @@ const closeTab = (i) => {
     // 仅剩一个时重置为空请求
     tabs.value[0] = makeTab()
     activeIdx.value = 0
+    loadEnvVarNames()
     return
   }
   tabs.value.splice(i, 1)
@@ -486,6 +1246,8 @@ const openRequest = async (requestId) => {
       file_field: r.file_field || 'file',
       assert_rules: r.assert_rules || [],
       extract_rules: r.extract_rules || [],
+      temp_variables: r.temp_variables || [],
+      csv_enabled: r.csv_enabled || 0,
       system_name: r.system_name || '',
     })
     tabs.value.push(t)
@@ -676,25 +1438,27 @@ const cmp = (a, op, b) => {
   }
 }
 
-const evalAssertions = (rules, resp) => (rules || [])
+const evalAssertions = (rules, resp, ctx = {}) => (rules || [])
   .filter((r) => r.enabled !== false)
   .map((r) => {
     let actual = null
     let pass = null
-    if (r.type === 'status') { actual = resp.status; pass = cmp(actual, r.operator, r.expected) }
-    else if (r.type === 'time') { actual = resp.time_ms; pass = cmp(actual, r.operator, r.expected) }
-    else if (r.type === 'text') { actual = resp.text; pass = cmp(actual, r.operator, r.expected) }
-    else if (r.type === 'json') { actual = getByPath(resp.json, r.target); pass = cmp(actual, r.operator, r.expected) }
+    const expected = renderLocal(String(r.expected ?? ''), ctx)
+    if (r.type === 'status') { actual = resp.status; pass = cmp(actual, r.operator, expected) }
+    else if (r.type === 'time') { actual = resp.time_ms; pass = cmp(actual, r.operator, expected) }
+    else if (r.type === 'text') { actual = resp.text; pass = cmp(actual, r.operator, expected) }
+    else if (r.type === 'json') { actual = getByPath(resp.json, renderLocal(r.target, ctx)); pass = cmp(actual, r.operator, expected) }
     // script 类型一期不执行，pass 保持 null
     return {
       ...r,
+      expected,
       actual: actual !== null && typeof actual === 'object' ? JSON.stringify(actual) : actual,
       pass,
     }
   })
 
 // ===== 发送 =====
-const buildPayload = () => ({
+const buildPayload = (vars = {}, row = null) => ({
   method: tab.value.form.method,
   url: tab.value.form.url,
   headers: tab.value.form.headers,
@@ -704,28 +1468,120 @@ const buildPayload = () => ({
   form_data: tab.value.form.form_data,
   env_config_id: tab.value.form.env_config_id,
   file_field: tab.value.form.file_field,
-  variables: {},
+  variables: vars,
+  variables_snapshot: {
+    env_config_id: tab.value.form.env_config_id,
+    temp_variables: deepCopy(tab.value.form.temp_variables || []),
+    csv: tab.value.csv.fileName
+      ? {
+        fileName: tab.value.csv.fileName,
+        headers: deepCopy(tab.value.csv.headers),
+        selected: tab.value.csv.selected,
+        row: row ? deepCopy(row) : null,
+      }
+      : null,
+  },
 })
+
+const runOneRequest = async (payload) => {
+  const files = tab.value.fileList.map((f) => f.raw).filter(Boolean)
+  return files.length
+    ? apiDebugApi.sendUpload(payload, files)
+    : apiDebugApi.send(payload)
+}
+
+const sendOne = async () => {
+  sending.value = true
+  try {
+    const row = tab.value.csv.headers.length ? tab.value.csv.rows[tab.value.csv.selected] : null
+    const res = await runOneRequest(buildPayload(requestVariables(row), row))
+    tab.value.resp = res.data.response
+    tab.value.historyId = res.data.history_id
+    tab.value.batchResults = []
+    tab.value.assertResults = evalAssertions(
+      tab.value.form.assert_rules,
+      res.data.response,
+      buildLocalCtx(row),
+    )
+    applyExtracted(res.data.response, row)
+    respTab.value = 'body'
+  } finally {
+    sending.value = false
+  }
+}
+
+const runBatch = async () => {
+  const rows = tab.value.csv.rows
+  if (!rows.length) {
+    ElMessage.warning('请先上传 CSV 参数文件')
+    return
+  }
+  tab.value.batchResults = []
+  tab.value.assertResults = []
+  tab.value.batchRunning = true
+  tab.value.batchStop = false
+  respTab.value = 'result'
+  try {
+    for (let i = 0; i < rows.length; i++) {
+      if (tab.value.batchStop) break
+      const row = rows[i]
+      let response = null
+      let request = null
+      let error = ''
+      try {
+        const res = await runOneRequest(buildPayload(requestVariables(row), row))
+        response = res.data.response
+        request = res.data.request
+      } catch (e) {
+        error = (e && e.response && e.response.data && e.response.data.detail) || (e && e.message) || '请求失败'
+      }
+      const asserts = response
+        ? evalAssertions(tab.value.form.assert_rules || [], response, buildLocalCtx(row))
+        : []
+      const allAssertPass = asserts.every((a) => a.pass !== false)
+      const pass = !!response && !response.error && !error
+        && response.status != null && response.status < 400 && allAssertPass
+      const rowText = Object.entries(row).map(([k, v]) => `${k}=${v}`).join(', ')
+      let respSummary = ''
+      if (response) respSummary = String(response.text || '').replace(/\s+/g, ' ').slice(0, 120)
+      tab.value.batchResults.push({
+        seq: i + 1,
+        row,
+        rowText,
+        status: response ? response.status : null,
+        time_ms: response ? response.time_ms : 0,
+        pass,
+        error: error || (response && response.error) || '',
+        request,
+        response,
+        asserts,
+        respSummary,
+      })
+      if (response) applyExtracted(response, row)
+      if (i < rows.length - 1 && !tab.value.batchStop && tab.value.csv.interval > 0) {
+        await sleep(tab.value.csv.interval)
+      }
+    }
+  } finally {
+    tab.value.batchRunning = false
+  }
+  if (tab.value.batchStop) ElMessage.info('批量执行已停止')
+  else ElMessage.success(`批量执行完成，共 ${tab.value.batchResults.length} 条`)
+}
 
 const handleSend = async () => {
   if (!tab.value.form.url) {
     ElMessage.warning('请输入请求 URL')
     return
   }
-  sending.value = true
-  try {
-    const payload = buildPayload()
-    const files = tab.value.fileList.map((f) => f.raw).filter(Boolean)
-    const res = files.length
-      ? await apiDebugApi.sendUpload(payload, files)
-      : await apiDebugApi.send(payload)
-    tab.value.resp = res.data.response
-    tab.value.historyId = res.data.history_id
-    tab.value.assertResults = evalAssertions(tab.value.form.assert_rules, res.data.response)
-    respTab.value = 'body'
-  } finally {
-    sending.value = false
+  if (tab.value.batchRunning) return
+  const canSend = await checkMissingVars()
+  if (!canSend) return
+  if (tab.value.csv.batch && tab.value.csv.rows.length) {
+    await runBatch()
+    return
   }
+  await sendOne()
 }
 
 const handleExceed = () => ElMessage.warning('最多上传 5 个文件')
@@ -755,8 +1611,21 @@ const applyHistory = (row) => {
   t.form.url = row.url || ''
   t.form.body_type = row.body_type || 'json'
   if (row.env_config_id) t.form.env_config_id = row.env_config_id
+  const snap = row.variables_snapshot
+  if (snap) {
+    if (Array.isArray(snap.temp_variables)) {
+      t.form.temp_variables = snap.temp_variables.map((v) => ({
+        name: v.name || '',
+        value: v.value ?? '',
+        remark: v.remark || '',
+      }))
+    }
+    if (snap.csv && snap.csv.selected != null && t.csv.rows.length) {
+      t.csv.selected = Math.min(snap.csv.selected, t.csv.rows.length - 1)
+    }
+  }
   historyVisible.value = false
-  ElMessage.success('已回填到当前请求')
+  ElMessage.success(snap ? '已回填请求与变量快照' : '已回填到当前请求')
 }
 
 const handleClearHistory = async () => {
@@ -797,6 +1666,8 @@ const buildRequestBody = () => ({
   env_config_id: tab.value.form.env_config_id,
   assert_rules: tab.value.form.assert_rules,
   extract_rules: tab.value.form.extract_rules,
+  temp_variables: tab.value.form.temp_variables,
+  csv_enabled: tab.value.form.csv_enabled ? 1 : 0,
 })
 
 const handleSaveToCollection = async () => {
@@ -839,6 +1710,7 @@ const loadEnvs = async () => {
       if (!t.form.env_config_id) t.form.env_config_id = envs.value[0].id
     })
   }
+  loadEnvVarNames()
 }
 
 onMounted(() => {
@@ -1209,5 +2081,190 @@ onMounted(() => {
 .assert-actual {
   margin-left: auto;
   color: var(--text-secondary);
+}
+
+/* ===== 变量 / CSV 参数化 ===== */
+.url-wrap {
+  flex: 1;
+  min-width: 200px;
+}
+.url-wrap .url-input {
+  width: 100%;
+}
+.var-panel {
+  font-size: 12px;
+}
+.var-group-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 8px 0 6px;
+}
+.var-group-title:first-child {
+  margin-top: 0;
+}
+.var-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.var-chip {
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.var-empty {
+  color: var(--text-secondary);
+}
+.var-panel-tip {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-color, #ebeef5);
+  color: var(--text-secondary);
+}
+.var-hint {
+  position: fixed;
+  z-index: 3000;
+  min-width: 180px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-color, #e4e7ed);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  padding: 4px;
+}
+.var-hint-item {
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text-regular);
+}
+.var-hint-item:hover {
+  background: var(--primary-light, #ecf5ff);
+  color: var(--primary-color);
+}
+.tab-count {
+  color: var(--primary-color);
+  font-size: 11px;
+}
+.csv-badge {
+  margin-left: 8px;
+}
+.hidden-input {
+  display: none;
+}
+.tempvar-toolbar,
+.csv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.var-tip,
+.csv-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.csv-hint {
+  margin-top: 8px;
+}
+.csv-file {
+  font-size: 12px;
+  color: var(--text-regular);
+  font-weight: 600;
+}
+.csv-alert {
+  margin-bottom: 10px;
+}
+.csv-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.csv-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.csv-row-select {
+  width: 360px;
+}
+.csv-interval {
+  width: 120px;
+}
+.csv-row-active {
+  background: var(--primary-light, #ecf5ff) !important;
+}
+.batch-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text-regular);
+}
+.batch-summary-btns {
+  display: flex;
+  gap: 8px;
+}
+.batch-row-fail {
+  background: rgba(245, 108, 108, 0.08) !important;
+}
+.preview-box {
+  min-height: 120px;
+}
+.preview-line {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px dashed var(--border-color, #ebeef5);
+}
+.preview-k {
+  width: 64px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.preview-url {
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.preview-sub {
+  margin: 12px 0 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.preview-pre,
+.detail-pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: #f7f8fa;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 260px;
+  overflow: auto;
+}
+.detail-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.detail-row-text {
+  font-size: 12px;
+  color: var(--text-regular);
+  word-break: break-all;
+}
+.detail-title {
+  margin: 12px 0 6px;
+  font-weight: 600;
+  font-size: 13px;
 }
 </style>

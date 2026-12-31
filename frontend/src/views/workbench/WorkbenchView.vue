@@ -959,6 +959,43 @@
       </template>
     </el-dialog>
 
+    <!-- 复制报价单弹窗（OMS特服系统） -->
+    <el-dialog
+      v-model="copyQuotationVisible"
+      width="520px"
+      :close-on-click-modal="false"
+      append-to-body
+      class="inbound-dialog"
+    >
+      <template #header>
+        <div class="inbound-header">
+          <el-icon size="20" color="#409eff"><Van /></el-icon>
+          <span class="inbound-title">复制报价单</span>
+        </div>
+      </template>
+
+      <div class="inbound-tip">
+        输入报价单号，系统将复制该报价单的数据信息生成新的报价单。
+      </div>
+
+      <el-form label-width="90px" @submit.prevent>
+        <el-form-item label="报价单号" required>
+          <el-input
+            v-model="copyQuotationForm.billNo"
+            placeholder="请输入报价单号，如 YHDBJ-261010-00013"
+            clearable
+            style="width: 100%"
+            @keyup.enter="submitCopyQuotation"
+          />
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="copyQuotationVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitCopyQuotation">确认复制</el-button>
+      </template>
+    </el-dialog>
+
     <!-- 审核销售订单弹窗 -->
     <el-dialog
       v-model="auditSalesOrderVisible"
@@ -1374,6 +1411,7 @@ const groupConfig = {
       columns: [
         [
           { name: '新增报价单', type: 'primary' },
+          { name: '复制报价单', type: 'primary' },
           { name: '转销售订单', type: 'success' },
           { name: '审核销售订单', type: 'success' },
           { name: '审核发货单', type: 'success' },
@@ -3122,6 +3160,31 @@ const normalizeOrderNo = (v) => {
   return m ? m[0] : text.replace(/^.*?订单号[:：]\s*/, '').trim()
 }
 
+// ===== 复制报价单弹窗（OMS特服系统，功能待接入） =====
+const copyQuotationVisible = ref(false)
+const copyQuotationForm = reactive({ billNo: '' })
+
+const openCopyQuotationDialog = () => {
+  if (!currentEnv.value.configId) {
+    ElMessage.warning('当前环境无配置ID，无法操作')
+    return
+  }
+  copyQuotationForm.billNo = ''
+  copyQuotationVisible.value = true
+  addLog(`打开复制报价单弹窗（${currentEnv.value.name}）`, 'info')
+}
+
+const submitCopyQuotation = () => {
+  const billNo = (copyQuotationForm.billNo || '').trim()
+  if (!billNo) {
+    ElMessage.warning('请输入报价单号')
+    return
+  }
+  addLog(`复制报价单 入参：${JSON.stringify({ billNo })}（功能待接入）`, 'info', `TASK-${Date.now().toString().slice(-4)}`)
+  ElMessage.info('复制报价单功能待接入，敬请期待')
+  copyQuotationVisible.value = false
+}
+
 const openAuditSalesOrderDialog = () => {
   // 读取本地暂存单号时同步清洗，避免历史脏数据（如“订单号：YHDSO-xxx”）带入输入框
   const lastNo = normalizeOrderNo(localStorage.getItem('oms_last_sales_order_no'))
@@ -3386,6 +3449,12 @@ const handleAction = async (action) => {
   // 转销售订单（仅OMS特服系统接入）
   if (action.name === '转销售订单' && props.category === 'OMS') {
     openTransferOrderDialog()
+    return
+  }
+
+  // 复制报价单（仅OMS特服系统接入，功能待接入）
+  if (action.name === '复制报价单' && props.category === 'OMS') {
+    openCopyQuotationDialog()
     return
   }
 

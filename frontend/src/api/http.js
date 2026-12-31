@@ -4,7 +4,7 @@ import router from '../router'
 
 // 开发环境直接连后端，绕过 Vite proxy 的首次请求 ~2s 冷启动延迟
 // 生产环境走 nginx 代理（/api）
-const baseURL = import.meta.env.DEV ? 'http://localhost:8000/api' : '/api'
+const baseURL = import.meta.env.DEV ? 'http://localhost:8181/api' : '/api'
 
 const http = axios.create({
   baseURL,

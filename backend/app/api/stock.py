@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from ..deps import get_db
 from ..models.stock import StockWatch
 from ..schemas.common import ok, fail
-from ..services import stock_flow, stock_news, stock_screen
+from ..services import stock_flow, stock_insight, stock_news, stock_screen
 
 router = APIRouter()
 
@@ -201,6 +201,14 @@ def stock_news_list(symbol: str = Query(..., min_length=5),
     if market not in SUPPORT_MARKETS or not code.isdigit():
         return fail("股票代码不合法", 400)
     return ok(stock_news.snapshot(f"{market}{code}", limit, refresh))
+
+
+@router.get("/insight")
+def stock_insight_list(limit: int = Query(60, ge=20, le=120),
+                       period: str = Query("day"),
+                       refresh: bool = Query(False)):
+    """资讯及政策分析：新闻联播/政策/财经资讯 + 板块与个股影响 + AI 产业链热度"""
+    return ok(stock_insight.snapshot(limit, refresh, period))
 
 
 @router.get("/money-flow")

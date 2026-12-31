@@ -1,4 +1,5 @@
 """数据库初始化：自动建表 + 种子数据"""
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 from .database import engine, SessionLocal, Base
 from .models import TestCase, TestStep, Scenario, ScenarioStep, TestPlan, TestPlanCase, TestExecution, Defect, User, EnvConfig, EnvVariable
@@ -10,6 +11,29 @@ from .core.crypto import encrypt
 def init_db():
     """创建所有表（如不存在）"""
     Base.metadata.create_all(bind=engine)
+
+
+def _ensure_columns():
+    """为已存在的表补齐新增列（create_all 不会修改既有表结构）"""
+    insp = inspect(engine)
+    tables = set(insp.get_table_names())
+    alters = []
+    if "api_debug_requests" in tables:
+        cols = {c["name"] for c in insp.get_columns("api_debug_requests")}
+        if "temp_variables" not in cols:
+            alters.append("ALTER TABLE api_debug_requests ADD COLUMN temp_variables JSON NULL")
+        if "csv_enabled" not in cols:
+            alters.append("ALTER TABLE api_debug_requests ADD COLUMN csv_enabled INTEGER DEFAULT 0")
+    if "api_debug_history" in tables:
+        cols = {c["name"] for c in insp.get_columns("api_debug_history")}
+        if "variables_snapshot" not in cols:
+            alters.append("ALTER TABLE api_debug_history ADD COLUMN variables_snapshot JSON NULL")
+    if not alters:
+        return
+    with engine.begin() as conn:
+        for stmt in alters:
+            conn.execute(text(stmt))
+        print(f"[seed] 已补齐接口调试新增字段 {len(alters)} 个")
 
 
 def seed_data():
@@ -315,6 +339,7 @@ def _seed_api_automation(db: Session):
 
 
 def init_and_seed():
-    """建表 + 种子"""
+    """建表 + 补齐新增列 + 种子"""
     init_db()
+    _ensure_columns()
     seed_data()

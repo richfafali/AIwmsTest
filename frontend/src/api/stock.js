@@ -21,4 +21,7 @@ export const stockApi = {
   // 个股新闻（含当日利好/利空情绪判定）
   news: (symbol, limit = 30, refresh = false) =>
     http.get('/stocks/news', { params: { symbol, limit, refresh }, skipErrorHandler: true }),
+  // 资讯及政策：新闻联播/政策/财经资讯 + 板块与个股影响 + AI 产业链热度
+  insight: (limit = 60, refresh = false, period = 'day') =>
+    http.get('/stocks/insight', { params: { limit, refresh, period }, skipErrorHandler: true }),
 }

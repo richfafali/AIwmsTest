@@ -397,6 +397,7 @@ CREATE TABLE IF NOT EXISTS api_debug_history (
     env_config_id BIGINT       DEFAULT NULL,
     resp_status   INT          DEFAULT NULL,
     resp_time_ms  INT          DEFAULT NULL,
+    variables_snapshot JSON    DEFAULT NULL,
     operator      VARCHAR(64)  DEFAULT NULL,
     created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='接口调试历史表';
@@ -430,6 +431,8 @@ CREATE TABLE IF NOT EXISTS api_debug_requests (
     env_config_id  BIGINT       DEFAULT NULL,
     assert_rules   JSON         DEFAULT NULL,
     extract_rules  JSON         DEFAULT NULL,
+    temp_variables JSON         DEFAULT NULL,
+    csv_enabled    TINYINT      DEFAULT 0,
     sort_order     INT          DEFAULT 0,
     creator        VARCHAR(64)  DEFAULT '系统',
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

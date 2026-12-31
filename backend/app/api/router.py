@@ -20,6 +20,7 @@ from .api_flows import router as api_flows_router
 from .api_runs import router as api_runs_router
 from .api_tasks import router as api_tasks_router
 from .stock import router as stock_router
+from .load_test import router as load_test_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router, prefix="/auth", tags=["认证"])
@@ -42,3 +43,4 @@ api_router.include_router(api_flows_router, prefix="/api-flows", tags=["接口�
 api_router.include_router(api_runs_router, prefix="/api-runs", tags=["接口执行报告"])
 api_router.include_router(api_tasks_router, prefix="/api-tasks", tags=["自动化任务"])
 api_router.include_router(stock_router, prefix="/stocks", tags=["股票行情"])
+api_router.include_router(load_test_router, prefix="/load-test", tags=["接口压测"])
